@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muhammad Daim Khan — Resume</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+@media print{
+  @page{size:A4;margin:12mm 14mm}
+  body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .no-print{display:none!important}
+  a{color:inherit!important;text-decoration:none!important}
+}
+:root{
+  --ink:#1a1c23;--surface:#f8f9fa;--accent:#c8f25c;--accent-dark:#4a7a00;
+  --text:#2d3142;--text-soft:#555b6e;--muted:#89909e;--line:#e2e4e9;
+  --font-sans:'Inter',system-ui,sans-serif;--font-mono:'JetBrains Mono',monospace;
+}
+html{font-size:15px}
+body{font-family:var(--font-sans);color:var(--text);line-height:1.6;background:var(--surface);-webkit-font-smoothing:antialiased}
+a{color:var(--accent-dark);text-decoration:none}
+a:hover{text-decoration:underline}
+
+.page{max-width:820px;margin:0 auto;background:#fff;box-shadow:0 1px 30px rgba(0,0,0,.08);min-height:100vh}
+@media screen{.page{margin:2rem auto;border-radius:8px;overflow:hidden}}
+
+.header{background:var(--ink);color:#fff;padding:2.5rem 2.5rem 2rem;display:flex;flex-wrap:wrap;gap:2rem;align-items:flex-start;justify-content:space-between}
+.header h1{font-size:1.8rem;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.header .role{font-size:1rem;font-weight:500;color:var(--accent);margin-top:.25rem}
+.header .contact-grid{display:flex;flex-direction:column;gap:.375rem;font-size:.8125rem;color:rgba(255,255,255,.75)}
+.header .contact-grid a{color:rgba(255,255,255,.85)}
+.header .contact-grid a:hover{color:#fff}
+
+.body-content{padding:2rem 2.5rem 2.5rem}
+
+.section{margin-bottom:1.75rem}
+.section:last-child{margin-bottom:0}
+.section-title{font-size:.6875rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent-dark);border-bottom:2px solid var(--accent);padding-bottom:.375rem;margin-bottom:1rem;display:inline-block}
+
+.summary{font-size:.9375rem;line-height:1.7;color:var(--text-soft);margin-bottom:1.75rem}
+
+.role-block{margin-bottom:1.5rem}
+.role-block:last-child{margin-bottom:0}
+.role-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.5rem;margin-bottom:.5rem}
+.role-header h3{font-size:1.05rem;font-weight:700;color:var(--ink)}
+.role-header .company{font-weight:600;color:var(--text)}
+.role-header .dates{font-family:var(--font-mono);font-size:.75rem;color:var(--muted);white-space:nowrap}
+.role-title{font-size:.875rem;color:var(--text-soft);margin-bottom:.5rem}
+.role-bullets{list-style:none;display:flex;flex-direction:column;gap:.375rem}
+.role-bullets li{display:flex;align-items:flex-start;gap:.625rem;font-size:.875rem;line-height:1.65;color:var(--text-soft)}
+.role-bullets li::before{content:"";margin-top:8px;width:5px;height:5px;flex-shrink:0;border-radius:50%;background:var(--accent-dark)}
+
+.skills-grid{display:flex;flex-wrap:wrap;gap:.375rem}
+.skill-tag{padding:.25rem .625rem;border-radius:4px;background:rgba(200,242,92,.18);font-size:.75rem;font-weight:600;color:var(--accent-dark);border:1px solid rgba(200,242,92,.35)}
+
+.project-block{margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid var(--line)}
+.project-block:last-child{border-bottom:none;padding-bottom:0;margin-bottom:0}
+.project-block h3{font-size:.9375rem;font-weight:700;color:var(--ink);margin-bottom:.25rem}
+.project-block p{font-size:.8375rem;line-height:1.65;color:var(--text-soft)}
+.project-tech{font-family:var(--font-mono);font-size:.7rem;color:var(--muted);margin-top:.375rem}
+
+.edu-block h3{font-size:.9375rem;font-weight:700;color:var(--ink)}
+.edu-block p{font-size:.8375rem;color:var(--text-soft)}
+
+.print-btn{position:fixed;bottom:2rem;right:2rem;background:var(--ink);color:#fff;border:none;padding:.75rem 1.5rem;border-radius:8px;font-family:var(--font-sans);font-size:.875rem;font-weight:600;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.2);transition:transform .2s,box-shadow .2s;z-index:10}
+.print-btn:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,0,0,.3)}
+
+@media(max-width:600px){
+  .header{padding:1.5rem;flex-direction:column;gap:1rem}
+  .body-content{padding:1.5rem}
+  .role-header{flex-direction:column;gap:.125rem}
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="header">
+    <div>
+      <h1>Muhammad Daim Khan</h1>
+      <p class="role">Full Stack Developer</p>
+    </div>
+    <div class="contact-grid">
+      <span>📧 <a href="mailto:daimrafikhan@gmail.com">daimrafikhan@gmail.com</a></span>
+      <span>🔗 <a href="https://pk.linkedin.com/in/muhammad-daim-khan-b416372b8" target="_blank">linkedin.com/in/muhammad-daim-khan</a></span>
+      <span>💻 <a href="https://github.com/daimkhan01" target="_blank">github.com/daimkhan01</a></span>
+      <span>📍 Remote — Pakistan (UTC+5)</span>
+    </div>
+  </div>
+
+  <div class="body-content">
+
+    <p class="summary">
+      Full-stack developer with 7+ years of experience building scalable web applications at Maple HR and Devsinc. Proficient in Ruby on Rails, React, Next.js, and Node.js — from database design and REST APIs to polished, responsive UIs. Proven track record of shipping production systems that serve real users.
+    </p>
+
+    <!-- Skills -->
+    <div class="section">
+      <h2 class="section-title">Technical Skills</h2>
+      <div class="skills-grid">
+        <span class="skill-tag">Ruby on Rails</span>
+        <span class="skill-tag">React</span>
+        <span class="skill-tag">Next.js</span>
+        <span class="skill-tag">Node.js</span>
+        <span class="skill-tag">Express</span>
+        <span class="skill-tag">JavaScript</span>
+        <span class="skill-tag">TypeScript</span>
+        <span class="skill-tag">HTML / CSS</span>
+        <span class="skill-tag">Tailwind CSS</span>
+        <span class="skill-tag">Bootstrap</span>
+        <span class="skill-tag">MySQL</span>
+        <span class="skill-tag">MongoDB</span>
+        <span class="skill-tag">Redis</span>
+        <span class="skill-tag">Stripe</span>
+        <span class="skill-tag">WebSockets</span>
+        <span class="skill-tag">Socket.io</span>
+        <span class="skill-tag">REST APIs</span>
+        <span class="skill-tag">Git</span>
+      </div>
+    </div>
+
+    <!-- Experience -->
+    <div class="section">
+      <h2 class="section-title">Experience</h2>
+
+      <div class="role-block">
+        <div class="role-header">
+          <h3>Devsinc</h3>
+          <span class="dates">2020 — Present</span>
+        </div>
+        <p class="role-title">Software Engineer</p>
+        <ul class="role-bullets">
+          <li>Built and maintained scalable web applications for enterprise clients using Ruby on Rails and React</li>
+          <li>Developed full-stack e-commerce platforms with Stripe payment integration and admin dashboards</li>
+          <li>Implemented real-time features using WebSockets and Node.js for collaborative applications</li>
+          <li>Designed and optimized MySQL and MongoDB database schemas for performance at scale</li>
+          <li>Collaborated with cross-functional teams across time zones to deliver projects on schedule</li>
+        </ul>
+      </div>
+
+      <div class="role-block">
+        <div class="role-header">
+          <h3>Maple HR</h3>
+          <span class="dates">2018 — 2020</span>
+        </div>
+        <p class="role-title">Full Stack Developer</p>
+        <ul class="role-bullets">
+          <li>Built and maintained HR management platform features using Ruby on Rails and React</li>
+          <li>Developed employee onboarding, payroll, and attendance tracking modules</li>
+          <li>Created REST APIs and integrated third-party services for data synchronization</li>
+          <li>Collaborated with product and design teams to ship user-facing features on schedule</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Projects -->
+    <div class="section">
+      <h2 class="section-title">Key Projects</h2>
+
+      <div class="project-block">
+        <h3>Social Media Platform</h3>
+        <p>Full-featured social networking app with user feeds, real-time messaging via Socket.io, friend connections, and content sharing. Architected from scratch with event-driven architecture for notifications.</p>
+        <p class="project-tech">React · Node.js · Express · MongoDB · Socket.io · Tailwind CSS</p>
+      </div>
+
+      <div class="project-block">
+        <h3>E-Commerce Store</h3>
+        <p>Complete online marketplace with product catalog, shopping cart, Stripe checkout and webhooks, and admin dashboard for inventory management. Server-side rendered with Next.js for SEO.</p>
+        <p class="project-tech">Next.js · React · Stripe · Node.js · MySQL · Tailwind CSS</p>
+      </div>
+
+      <div class="project-block">
+        <h3>Real-Time Chat Application</h3>
+        <p>WebSocket-based messaging platform with channels, direct messages, file sharing, and typing indicators. Sub-100ms end-to-end latency with Redis pub/sub for horizontal scaling.</p>
+        <p class="project-tech">React · Socket.io · Node.js · Express · MongoDB · Redis</p>
+      </div>
+    </div>
+
+    <!-- Education -->
+    <div class="section">
+      <h2 class="section-title">Education</h2>
+      <div class="edu-block">
+        <h3>BS Computer Science</h3>
+        <p>University Graduate</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<button class="print-btn no-print" onclick="window.print()">⬇ Download PDF</button>
+
+</body>
+</html>
