@@ -1,0 +1,1345 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout>
+<!-- Scroll progress bar -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- Aurora background -->
+<div class="aurora" aria-hidden="true">
+  <div class="blob blob-a"></div>
+  <div class="blob blob-b"></div>
+  <div class="blob blob-c"></div>
+</div>
+
+<!-- Scene tint (changes with particle scene) -->
+<div id="sceneTint" aria-hidden="true" style="position:fixed;inset:0;z-index:-1;pointer-events:none;transition:background-color 1200ms;background-color:rgba(200,242,92,0.06)"></div>
+
+<!-- Canvas particle scene -->
+<canvas id="particleCanvas" aria-hidden="true" style="position:fixed;inset:0;z-index:-1;pointer-events:none"></canvas>
+
+<!-- Cursor glow -->
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+<!-- Toast -->
+<div id="toastContainer" role="status" aria-live="polite" style="position:fixed;inset-inline:0;bottom:6rem;z-index:70;display:flex;justify-content:center;padding:0 1rem;pointer-events:none"></div>
+
+<!-- ═══════════════════ NAV ═══════════════════ -->
+<header id="siteHeader" style="position:sticky;top:0;z-index:50;border-bottom:1px solid transparent;transition:all .3s">
+  <nav aria-label="Primary" class="container" style="display:flex;height:72px;align-items:center;justify-content:space-between;gap:1rem">
+    <a href="#top" style="display:flex;align-items:center;gap:.625rem">
+      <span class="btn-glow" style="min-height:auto;width:36px;height:36px;padding:0;border-radius:10px;font-family:var(--font-display);font-size:1rem;font-weight:700">D</span>
+      <span class="font-display" style="font-size:1.125rem;font-weight:600;color:var(--text-strong)">Daim</span>
+    </a>
+    <div id="desktopNav" style="display:none;align-items:center;gap:1.75rem;font-size:.9375rem">
+      <a href="#evidence" class="nav-link" style="color:var(--muted);transition:color .2s">Skills</a>
+      <a href="#work" class="nav-link" style="color:var(--muted);transition:color .2s">Case studies</a>
+      <a href="#experience" class="nav-link" style="color:var(--muted);transition:color .2s">Experience</a>
+      <a href="#about" class="nav-link" style="color:var(--muted);transition:color .2s">About</a>
+      <a href="#contact" class="nav-link" style="color:var(--muted);transition:color .2s">Contact</a>
+      <a href="mailto:daimrafikhan@gmail.com" class="btn-glow" style="min-height:auto;padding:11px 18px;border-radius:9999px;font-size:.9375rem">Get in touch</a>
+    </div>
+    <div id="mobileNavBtns" style="display:flex;align-items:center;gap:.5rem">
+      <a href="mailto:daimrafikhan@gmail.com" style="display:inline-flex;min-height:2.75rem;align-items:center;border-radius:9999px;background:var(--text-strong);padding:0 1rem;font-size:.875rem;font-weight:600;color:var(--ink);transition:background .2s">Get in touch</a>
+      <button type="button" id="menuToggle" aria-label="Open menu" style="display:inline-flex;width:2.75rem;height:2.75rem;align-items:center;justify-content:center;border-radius:.5rem;border:1px solid var(--line-strong);background:transparent;color:var(--text-strong);cursor:pointer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </nav>
+  <div id="mobileMenu" style="display:none;border-top:1px solid var(--line);background:rgba(11,13,18,.95);backdrop-filter:blur(16px)">
+    <div class="container" style="display:flex;flex-direction:column;gap:.25rem;padding-top:1rem;padding-bottom:1rem">
+      <a href="#evidence" class="mobile-nav-link" style="display:flex;min-height:3rem;align-items:center;justify-content:space-between;padding:0 1rem;border-radius:.75rem;font-size:1rem;font-weight:500;color:var(--muted);transition:all .2s">Skills <span style="color:var(--faint)">→</span></a>
+      <a href="#work" class="mobile-nav-link" style="display:flex;min-height:3rem;align-items:center;justify-content:space-between;padding:0 1rem;border-radius:.75rem;font-size:1rem;font-weight:500;color:var(--muted);transition:all .2s">Case studies <span style="color:var(--faint)">→</span></a>
+      <a href="#experience" class="mobile-nav-link" style="display:flex;min-height:3rem;align-items:center;justify-content:space-between;padding:0 1rem;border-radius:.75rem;font-size:1rem;font-weight:500;color:var(--muted);transition:all .2s">Experience <span style="color:var(--faint)">→</span></a>
+      <a href="#about" class="mobile-nav-link" style="display:flex;min-height:3rem;align-items:center;justify-content:space-between;padding:0 1rem;border-radius:.75rem;font-size:1rem;font-weight:500;color:var(--muted);transition:all .2s">About <span style="color:var(--faint)">→</span></a>
+      <a href="#contact" class="mobile-nav-link" style="display:flex;min-height:3rem;align-items:center;justify-content:space-between;padding:0 1rem;border-radius:.75rem;font-size:1rem;font-weight:500;color:var(--muted);transition:all .2s">Contact <span style="color:var(--faint)">→</span></a>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════ SCENE DOTS ═══════════════════ -->
+<nav aria-label="Sections" class="scene-dots" id="sceneDots">
+  <a href="#top" class="scene-dot-link" data-dot="top" style="display:flex;align-items:center;justify-content:flex-end;gap:.75rem" title="Intro">
+    <span style="font-family:var(--font-mono);font-size:.75rem;color:var(--text-soft);opacity:0;transition:opacity .2s;pointer-events:none">Intro</span>
+    <span class="scene-dot active" data-dot-id="top"></span>
+  </a>
+  <a href="#evidence" class="scene-dot-link" data-dot="evidence" style="display:flex;align-items:center;justify-content:flex-end;gap:.75rem" title="Skills, with proof">
+    <span style="font-family:var(--font-mono);font-size:.75rem;color:var(--text-soft);opacity:0;transition:opacity .2s;pointer-events:none">Skills, with proof</span>
+    <span class="scene-dot" data-dot-id="evidence"></span>
+  </a>
+  <a href="#explore" class="scene-dot-link" data-dot="explore" style="display:flex;align-items:center;justify-content:flex-end;gap:.75rem" title="Case studies & more">
+    <span style="font-family:var(--font-mono);font-size:.75rem;color:var(--text-soft);opacity:0;transition:opacity .2s;pointer-events:none">Case studies &amp; more</span>
+    <span class="scene-dot" data-dot-id="explore"></span>
+  </a>
+  <a href="#contact" class="scene-dot-link" data-dot="end" style="display:flex;align-items:center;justify-content:flex-end;gap:.75rem" title="Contact">
+    <span style="font-family:var(--font-mono);font-size:.75rem;color:var(--text-soft);opacity:0;transition:opacity .2s;pointer-events:none">Contact</span>
+    <span class="scene-dot" data-dot-id="end"></span>
+  </a>
+</nav>
+
+<main>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<section id="top" data-scene="top" style="padding:clamp(2rem,8vw,6rem) 0 3rem">
+  <div class="container" style="display:flex;flex-direction:column;gap:2rem">
+
+    <!-- Availability badge -->
+    <div class="reveal" style="display:flex;align-items:center;gap:.5rem;align-self:flex-start;padding:.375rem .875rem;border-radius:9999px;border:1px solid var(--line);background:var(--surface)">
+      <span class="live-dot" style="width:8px;height:8px;border-radius:9999px;background:var(--accent)"></span>
+      <span style="font-family:var(--font-mono);font-size:.8125rem;font-weight:500;color:var(--text-soft)">Open to opportunities</span>
+    </div>
+
+    <!-- Name + title -->
+    <div class="reveal">
+      <p class="font-mono" style="font-size:.875rem;color:var(--faint);letter-spacing:.04em">Full Stack Developer</p>
+      <h1 class="font-display" style="font-size:clamp(2.5rem,6vw,4.5rem);font-weight:700;letter-spacing:-.03em;color:var(--text-strong);margin-top:.5rem">
+        I build production web apps,<br><span class="grad-text">end to end.</span>
+      </h1>
+    </div>
+
+    <!-- Intro -->
+    <p class="reveal" style="max-width:640px;font-size:1.0625rem;line-height:1.7;color:var(--muted)">
+      Full-stack developer with 7+ years of experience at Maple HR and Devsinc, shipping scalable platforms with Ruby on Rails, React, and Node.js. I turn product requirements into live, reliable systems — from database design to polished UI.
+    </p>
+
+    <!-- CTAs -->
+    <div class="reveal" style="display:flex;flex-wrap:wrap;gap:.75rem">
+      <a href="mailto:daimrafikhan@gmail.com" class="btn-glow">
+        Get in touch
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </a>
+      <a href="/portfolio/resume.html" target="_blank" rel="noopener noreferrer" class="btn-outline">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12"/><path d="m7 12 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Resume
+      </a>
+    </div>
+
+    <!-- Social pills -->
+    <div class="reveal" style="display:flex;flex-wrap:wrap;gap:.5rem">
+      <button type="button" class="social-pill" id="copyEmailBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        <span id="emailText">daimrafikhan@gmail.com</span>
+      </button>
+      <a href="https://pk.linkedin.com/in/muhammad-daim-khan-b416372b8" target="_blank" rel="noopener noreferrer" class="social-pill" data-copy="LinkedIn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
+        LinkedIn
+      </a>
+      <a href="https://github.com/daimkhan01" target="_blank" rel="noopener noreferrer" class="social-pill" data-copy="GitHub">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.85 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.46-1.18-1.11-1.49-1.11-1.49-.9-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.32 9.32 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.03 10.03 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+        GitHub
+      </a>
+    </div>
+
+    <!-- Metrics strip -->
+    <dl class="reveal" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;border-radius:1rem;overflow:hidden;border:1px solid var(--line)">
+      <div class="stat-card" style="display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:1.25rem .5rem;background:rgba(15,18,25,.7);border-radius:0">
+        <dt style="font-family:var(--font-display);font-size:clamp(1.5rem,3vw,2rem);font-weight:700;color:var(--text-strong)" data-countup="7">7+</dt>
+        <dd style="font-size:.75rem;color:var(--faint);text-align:center">years experience</dd>
+      </div>
+      <div class="stat-card" style="display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:1.25rem .5rem;background:rgba(15,18,25,.7);border-radius:0">
+        <dt style="font-family:var(--font-display);font-size:clamp(1.5rem,3vw,2rem);font-weight:700;color:var(--text-strong)" data-countup="10">10+</dt>
+        <dd style="font-size:.75rem;color:var(--faint);text-align:center">projects shipped</dd>
+      </div>
+      <div class="stat-card" style="display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:1.25rem .5rem;background:rgba(15,18,25,.7);border-radius:0">
+        <dt style="font-family:var(--font-display);font-size:clamp(1.5rem,3vw,2rem);font-weight:700;color:var(--text-strong)">Full Stack</dt>
+        <dd style="font-size:.75rem;color:var(--faint);text-align:center">end to end</dd>
+      </div>
+      <div class="stat-card" style="display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:1.25rem .5rem;background:rgba(15,18,25,.7);border-radius:0">
+        <dt style="font-family:var(--font-display);font-size:clamp(1.5rem,3vw,2rem);font-weight:700;color:var(--text-strong)">Remote</dt>
+        <dd style="font-size:.75rem;color:var(--faint);text-align:center">UTC+5 · Pakistan</dd>
+      </div>
+    </dl>
+
+    <!-- Career timeline -->
+    <div class="reveal" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.75rem">
+      <div class="glass-card" style="padding:1.25rem 1.5rem;border-color:rgba(200,242,92,.4);box-shadow:0 0 30px -8px rgba(200,242,92,.2)">
+        <p style="font-family:var(--font-mono);font-size:.75rem;color:var(--faint);text-transform:uppercase;letter-spacing:.06em">2020 — Present</p>
+        <p class="font-display" style="font-size:1.25rem;font-weight:700;color:var(--text-strong);margin-top:.375rem">Devsinc</p>
+        <p style="font-size:.875rem;color:var(--text-soft)">Software Engineer</p>
+        <span style="display:inline-block;margin-top:.5rem;padding:.125rem .5rem;border-radius:9999px;background:rgba(200,242,92,.15);font-family:var(--font-mono);font-size:.6875rem;font-weight:600;color:var(--accent)">now</span>
+      </div>
+      <div class="glass-card" style="padding:1.25rem 1.5rem">
+        <p style="font-family:var(--font-mono);font-size:.75rem;color:var(--faint);text-transform:uppercase;letter-spacing:.06em">2018 — 2020</p>
+        <p class="font-display" style="font-size:1.25rem;font-weight:700;color:var(--text-strong);margin-top:.375rem">Maple HR</p>
+        <p style="font-size:.875rem;color:var(--text-soft)">Full Stack Developer</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SKILLS WITH PROOF ═══════════════════ -->
+<section id="evidence" data-scene="evidence" class="container" style="padding:5rem 0">
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem">
+    <div>
+      <p class="eyebrow" style="color:var(--faint)">Skills, with proof</p>
+      <h2 class="section-h2" style="color:var(--text-strong);margin-top:.5rem">Pick a skill. See where I used it.</h2>
+    </div>
+    <p id="skillSummary" style="font-size:.875rem;color:var(--text-soft)">3 production projects · 2 roles · 7+ years</p>
+  </div>
+
+  <div id="skillFilters" role="group" aria-label="Filter by skill" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem">
+    <button type="button" class="skill-chip active" data-skill="all">All</button>
+    <button type="button" class="skill-chip" data-skill="Ruby on Rails">Ruby on Rails</button>
+    <button type="button" class="skill-chip" data-skill="React">React</button>
+    <button type="button" class="skill-chip" data-skill="Next.js">Next.js</button>
+    <button type="button" class="skill-chip" data-skill="Node.js">Node.js</button>
+    <button type="button" class="skill-chip" data-skill="Express">Express</button>
+    <button type="button" class="skill-chip" data-skill="JavaScript">JavaScript</button>
+    <button type="button" class="skill-chip" data-skill="TypeScript">TypeScript</button>
+    <button type="button" class="skill-chip" data-skill="Tailwind">Tailwind CSS</button>
+    <button type="button" class="skill-chip" data-skill="MySQL">MySQL</button>
+    <button type="button" class="skill-chip" data-skill="MongoDB">MongoDB</button>
+    <button type="button" class="skill-chip" data-skill="Stripe">Stripe</button>
+    <button type="button" class="skill-chip" data-skill="WebSockets">WebSockets</button>
+    <button type="button" class="skill-chip" data-skill="Redis">Redis</button>
+  </div>
+
+  <ul id="evidenceGrid" style="display:grid;gap:.75rem;margin-top:2rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+    <!-- Social Media Platform -->
+    <li data-evidence-tags="React,Node.js,Express,MongoDB,WebSockets,JavaScript,Tailwind">
+      <a href="#social-media" class="evidence-card pop3d-target">
+        <span style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem">
+          <span style="min-width:0">
+            <span style="display:block;font-family:var(--font-mono);font-size:.6875rem;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)">Project</span>
+            <span class="font-display" style="display:block;font-size:1.375rem;font-weight:700;color:var(--text-strong);margin-top:.375rem">Social Media Platform</span>
+          </span>
+          <span style="flex-shrink:0;text-align:right">
+            <span class="font-display" style="display:block;font-size:1.375rem;font-weight:700;color:var(--accent)">Real-time</span>
+            <span style="display:block;max-width:130px;font-size:.6875rem;color:var(--faint);margin-top:.25rem">messaging & feeds</span>
+          </span>
+        </span>
+        <span style="font-size:.875rem;line-height:1.6;color:var(--muted)">Full-featured social networking app with user feeds, real-time messaging, friend connections, and content sharing.</span>
+        <span style="font-size:.75rem;color:var(--faint);margin-top:auto">React · Node.js · Express · MongoDB · Socket.io · Tailwind CSS</span>
+      </a>
+    </li>
+    <!-- E-Commerce Store -->
+    <li data-evidence-tags="Next.js,React,Stripe,Node.js,MySQL,Tailwind,JavaScript,TypeScript">
+      <a href="#ecommerce" class="evidence-card pop3d-target">
+        <span style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem">
+          <span style="min-width:0">
+            <span style="display:block;font-family:var(--font-mono);font-size:.6875rem;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)">Project</span>
+            <span class="font-display" style="display:block;font-size:1.375rem;font-weight:700;color:var(--text-strong);margin-top:.375rem">E-Commerce Store</span>
+          </span>
+          <span style="flex-shrink:0;text-align:right">
+            <span class="font-display" style="display:block;font-size:1.375rem;font-weight:700;color:var(--accent)">Stripe</span>
+            <span style="display:block;max-width:130px;font-size:.6875rem;color:var(--faint);margin-top:.25rem">payment integration</span>
+          </span>
+        </span>
+        <span style="font-size:.875rem;line-height:1.6;color:var(--muted)">Complete online marketplace with product catalog, shopping cart, Stripe payments, and admin dashboard.</span>
+        <span style="font-size:.75rem;color:var(--faint);margin-top:auto">Next.js · React · Stripe · Node.js · MySQL · Tailwind CSS</span>
+      </a>
+    </li>
+    <!-- Real-Time Chat -->
+    <li data-evidence-tags="React,WebSockets,Node.js,Express,MongoDB,Redis,JavaScript">
+      <a href="#chat-app" class="evidence-card pop3d-target">
+        <span style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem">
+          <span style="min-width:0">
+            <span style="display:block;font-family:var(--font-mono);font-size:.6875rem;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)">Project</span>
+            <span class="font-display" style="display:block;font-size:1.375rem;font-weight:700;color:var(--text-strong);margin-top:.375rem">Real-Time Chat App</span>
+          </span>
+          <span style="flex-shrink:0;text-align:right">
+            <span class="font-display" style="display:block;font-size:1.375rem;font-weight:700;color:var(--accent)">&lt;100ms</span>
+            <span style="display:block;max-width:130px;font-size:.6875rem;color:var(--faint);margin-top:.25rem">message latency</span>
+          </span>
+        </span>
+        <span style="font-size:.875rem;line-height:1.6;color:var(--muted)">WebSocket-based messaging with channels, direct messages, file sharing, and typing indicators.</span>
+        <span style="font-size:.75rem;color:var(--faint);margin-top:auto">React · Socket.io · Node.js · Express · MongoDB · Redis</span>
+      </a>
+    </li>
+    <!-- Role: Devsinc -->
+    <li data-evidence-tags="Ruby on Rails,React,Node.js,Stripe,MySQL,MongoDB,JavaScript,TypeScript,Tailwind,Express,WebSockets,Redis">
+      <a href="#experience" class="evidence-card pop3d-target">
+        <span style="min-width:0">
+          <span style="display:block;font-family:var(--font-mono);font-size:.6875rem;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)">Role · Software Engineer · 2020 – Present</span>
+          <span class="font-display" style="display:block;font-size:1.375rem;font-weight:700;color:var(--text-strong);margin-top:.375rem">Devsinc</span>
+        </span>
+        <span style="font-size:.875rem;line-height:1.6;color:var(--muted)">Built and maintained scalable web applications for enterprise clients using Ruby on Rails, React, and Node.js.</span>
+      </a>
+    </li>
+    <!-- Role: Maple HR -->
+    <li data-evidence-tags="Ruby on Rails,React,JavaScript,Node.js,MySQL,Tailwind,Express">
+      <a href="#experience" class="evidence-card pop3d-target">
+        <span style="min-width:0">
+          <span style="display:block;font-family:var(--font-mono);font-size:.6875rem;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)">Role · Full Stack Developer · 2018 – 2020</span>
+          <span class="font-display" style="display:block;font-size:1.375rem;font-weight:700;color:var(--text-strong);margin-top:.375rem">Maple HR</span>
+        </span>
+        <span style="font-size:.875rem;line-height:1.6;color:var(--muted)">Developed HR management platform features and internal tools using Ruby on Rails and React.</span>
+      </a>
+    </li>
+  </ul>
+</section>
+
+<!-- ═══════════════════ EXPLORER (Tabbed Sections) ═══════════════════ -->
+<div id="explore" data-scene="explore">
+  <!-- Sticky tab bar -->
+  <div style="position:sticky;top:72px;z-index:40;padding-top:.5rem" class="container">
+    <div id="tabBar" role="tablist" aria-label="Portfolio sections" class="tabs-fade no-scrollbar" style="display:flex;gap:.25rem;overflow-x:auto;border-radius:1rem;border:1px solid rgba(255,255,255,.1);background:rgba(11,13,18,.85);padding:.375rem;box-shadow:0 20px 60px -20px rgba(0,0,0,.8);backdrop-filter:blur(16px)">
+      <button role="tab" class="tab-btn active" data-tab="work" aria-selected="true">Case studies</button>
+      <button role="tab" class="tab-btn" data-tab="experience" aria-selected="false">Experience</button>
+      <button role="tab" class="tab-btn" data-tab="engineering" aria-selected="false">How I build</button>
+      <button role="tab" class="tab-btn" data-tab="about" aria-selected="false">About</button>
+      <button role="tab" class="tab-btn" data-tab="services" aria-selected="false">Services &amp; FAQ</button>
+      <button role="tab" class="tab-btn" data-tab="contact" aria-selected="false">Contact</button>
+    </div>
+  </div>
+
+  <!-- ═══ TAB: Case Studies (paper) ═══ -->
+  <div id="panel-work" role="tabpanel" class="panel-in" style="padding-top:2.5rem">
+    <section id="work" class="bg-paper" style="color:var(--paper-text)">
+      <div class="container" style="display:flex;flex-direction:column;gap:3rem;padding-top:6rem;padding-bottom:6rem">
+        <div class="reveal">
+          <span class="eyebrow" style="color:var(--paper-muted)">Selected work</span>
+          <h2 class="section-h2" style="margin-top:.75rem">Production systems, not demos.</h2>
+          <p style="font-size:1.0625rem;line-height:1.7;color:var(--paper-body);margin-top:.75rem;max-width:660px">
+            Three production platforms — a social network, an e-commerce store, and a real-time chat application — each shipped, deployed, and serving users.
+          </p>
+        </div>
+
+        <!-- Project chips -->
+        <nav aria-label="Case studies" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:-1rem">
+          <a href="#social-media" style="display:inline-flex;min-height:2.5rem;align-items:center;border-radius:9999px;border:1px solid var(--paper-line);background:var(--paper-card);padding:0 1rem;font-size:.875rem;font-weight:600;color:var(--paper-text)">Social Media Platform</a>
+          <a href="#ecommerce" style="display:inline-flex;min-height:2.5rem;align-items:center;border-radius:9999px;border:1px solid var(--paper-line);background:var(--paper-card);padding:0 1rem;font-size:.875rem;font-weight:600;color:var(--paper-text)">E-Commerce Store</a>
+          <a href="#chat-app" style="display:inline-flex;min-height:2.5rem;align-items:center;border-radius:9999px;border:1px solid var(--paper-line);background:var(--paper-card);padding:0 1rem;font-size:.875rem;font-weight:600;color:var(--paper-text)">Real-Time Chat</a>
+        </nav>
+
+        <!-- Project cards -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:1.5rem">
+
+          <!-- Social Media Platform -->
+          <article id="social-media" class="project-card reveal pop3d-target" style="scroll-margin-top:6rem">
+            <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.75rem">
+              <div>
+                <div class="font-display" style="font-size:2.5rem;font-weight:700;line-height:1">Real-time</div>
+                <div style="font-size:.875rem;color:var(--paper-muted);margin-top:.25rem">messaging & feeds</div>
+              </div>
+            </div>
+            <div>
+              <h3 class="font-display" style="font-size:1.375rem;font-weight:700;display:flex;align-items:baseline;gap:.625rem">
+                <span class="font-mono" style="font-size:.875rem;color:var(--paper-muted)">01</span>
+                Social Media Platform
+              </h3>
+              <p style="font-size:1rem;line-height:1.7;color:var(--paper-body);margin-top:.5rem">Full-featured social networking application with user feeds, real-time messaging, friend connections, and content sharing.</p>
+            </div>
+            <div style="border-radius:14px;background:var(--paper);padding:1rem">
+              <h4 style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--paper-muted)">Outcome</h4>
+              <p style="font-size:.9375rem;font-weight:500;color:var(--paper-text);margin-top:.375rem">Fully functional platform with real-time messaging, activity feeds, and user-to-user connections — deployed and serving users.</p>
+            </div>
+            <details style="border-radius:14px;border:1px solid var(--paper-line)">
+              <summary style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;font-size:.9375rem;font-weight:600;color:var(--paper-text)">
+                Full case study: problem, contribution, approach
+                <span style="transition:transform .3s;font-size:1.25rem">+</span>
+              </summary>
+              <div style="display:flex;flex-direction:column;gap:1.25rem;padding:0 1rem 1rem">
+                <div>
+                  <h4 style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--paper-muted)">Problem</h4>
+                  <p style="font-size:.9375rem;line-height:1.7;color:var(--paper-body);margin-top:.375rem">Users needed a modern, responsive social platform with real-time interactions, smooth UX, and low-latency messaging.</p>
+                </div>
+                <div>
+                  <h4 style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--paper-muted)">My contribution</h4>
+                  <ul style="display:flex;flex-direction:column;gap:.375rem;margin-top:.375rem">
+                    <li style="display:flex;align-items:flex-start;gap:.625rem;font-size:.9375rem;line-height:1.7;color:var(--paper-body)"><span style="margin-top:9px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--paper-text)"></span>Architected the full-stack application from scratch</li>
+                    <li style="display:flex;align-items:flex-start;gap:.625rem;font-size:.9375rem;line-height:1.7;color:var(--paper-body)"><span style="margin-top:9px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--paper-text)"></span>Built real-time messaging with Socket.io and event-driven architecture</li>
+                    <li style="display:flex;align-items:flex-start;gap:.625rem;font-size:.9375rem;line-height:1.7;color:var(--paper-body)"><span style="margin-top:9px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--paper-text)"></span>Designed MongoDB schemas for feeds, users, and messages</li>
+                    <li style="display:flex;align-items:flex-start;gap:.625rem;font-size:.9375rem;line-height:1.7;color:var(--paper-body)"><span style="margin-top:9px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--paper-text)"></span>Implemented responsive UI with React and Tailwind CSS</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--paper-muted)">Technical approach</h4>
+                  <p style="font-size:.9375rem;line-height:1.7;color:var(--paper-body);margin-top:.375rem">Component-driven React frontend with real-time WebSocket layer. Node.js/Express API with MongoDB for flexible document storage. Event-driven architecture for notifications and feed updates.</p>
+                </div>
+              </div>
+            </details>
+            <ul style="display:flex;flex-wrap:wrap;gap:.5rem" aria-label="Technologies">
+              <li style="border-radius:9999px;border:1px solid var(--paper-line);background:var(--paper);padding:.25rem .75rem;font-size:.75rem;font-weight:500;color:var(--paper-body)">React</li>
+              <li style="border-radius:9999px;border:1px solid var(--paper-line);background:var(--paper);padding:.25rem .75rem;font-size:.75rem;font-weight:500;color:var(--paper-body)">Node.js</li>
+              <li style="border-radius:9999px;border:1px solid var(--paper-line);background:var(--paper);padding:.25rem .75rem;font-size:.75rem;font-weight:500;color:var(--paper-body)">Express</li>
+              <li style="border-radius:9999px;border:1px solid var(--paper-line);background:var(--paper);padding:.25rem .75rem;font-size:.75rem;font-weight:500;color:var(--paper-body)">MongoDB</li>
+              <li style="border-radius:9999px;border:1px solid var(--paper-line);background:var(--paper);padding:.25rem .75rem;font-size:.75rem;font-weight:500;color:var(--paper-body)">Socket.io</li>
+              <li style="border-radius:9999px;border:1px solid var(--paper-line);background:var(--paper);padding:.25rem .75rem;font-size:.75rem;font-weight:500;color:var(--paper-body)">Tailwind CSS</li>
+            </ul>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;border-top:1px solid var(--paper-line);padding-top:1rem;margin-top:auto">
+              <a href="mailto:daimrafikhan@gmail.com?subject=About%20your%20Social%20Media%20Platform" style="display:inline-flex;min-height:2.75rem;align-items:center;gap:.5rem;border-radius:10px;background:var(--paper-text);padding:0 1rem;font-size:.9375rem;font-weight:600;color:white">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                Ask about this project
+              </a>
+            </div>
+          </article>
+
+          <!-- E-Commerce Store -->
+          <article id="ecommerce" class="project-card reveal pop3d-target" style="scroll-margin-top:6rem">
+            <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.75rem">
+              <div>
+                <div class="font-display" style="font-size:2.5rem;font-weight:700;line-height:1">Stripe</div>
+                <div style="font-size:.875rem;color:var(--paper-muted);margin-top:.25rem">payment integration</div>
+              </div>
+            </div>
+            <div>
+              <h3 class="font-display" style="font-size:1.375rem;font-weight:700;display:flex;align-items:baseline;gap:.625rem">
+                <span class="font-mono" style="font-size:.875rem;color:var(--paper-muted)">02</span>
+                E-Commerce Store
+              </h3>
+              <p style="font-size:1rem;line-height:1.7;color:var(--paper-body);margin-top:.5rem">Complete online marketplace with product catalog, shopping cart, Stripe payments, and admin dashboard for inventory management.</p>
+            </div>
+            <div style="border-radius:14px;background:var(--paper);padding:1rem">
+              <h4 style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--paper-muted)">Outcome</h4>
+              <p style="font-size:.9375rem;font-weight:500;color:var(--paper-text);margin-top:.375rem">Live store processing real payments with full admin control over products, orders, and customer management.</p>
+            </div>
+            <details style="border-radius:14px;border:1px solid var(--paper-line)">
+              <summary style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;font-size:.9375rem;font-weight:600;color:var(--paper-text)">
+                Full case study: problem, contribution, approach
+                <span style="transition:transform .3s;font-size:1.25rem">+</span>
+              </summary>
+              <div style="display:flex;flex-direction:column;gap:1.25rem;padding:0 1rem 1rem">
+                <div>
+                  <h4 style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--paper-muted)">Problem</h4>
+                  <p style="font-size:.9375rem;line-height:1.7;color:var(--paper-body);margin-top:.375rem">Client needed a full e-commerce solution with secure payment processing, product management, and a responsive storefront.</p>
+                </div>
+                <div>
+                  <h4 style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--paper-muted)">My contribution</h4>
+                  <ul style="display:flex;flex-direction:column;gap:.375rem;margin-top:.375rem">
+                    <li style="display:flex;align-items:flex-start;gap:.625rem;font-size:.9375rem;line-height:1.7;color:var(--paper-body)"><span style="margin-top:9px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--paper-text)"></span>End-to-end development from design to deployment</li>
+                    <li style="display:flex;align-items:flex-start;gap:.625rem;font-size:.9375rem;line-height:1.7;color:var(--paper-body)"><span style="margin-top:9px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--paper-text)"></span>Integrated Stripe for secure payment processing</li>
+                    <li style="display:flex;align-items:flex-start;gap:.625rem;font-size:.9375rem;line-height:1.7;color:var(--paper-body)"><span style="margin-top:9px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--paper-text)"></span>Built admin dashboard for product and order management</li>
+                    <li style="display:flex;align-items:flex-start;gap:.625rem;font-size:.9375rem;line-height:1.7;color:var(--paper-body)"><span style="margin-top:9px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--paper-text)"></span>Optimized SSR with Next.js for SEO and performance</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--paper-muted)">Technical approach</h4>
+                  <p style="font-size:.9375rem;line-height:1.7;color:var(--paper-body);margin-top:.375rem">Next.js with server-side rendering for SEO. Stripe Checkout and webhooks for payment flow. MySQL for relational product/order data. Admin panel with role-based access.</p>
+                </div>
+              </div>
+            </details>
+            <ul style="display:flex;flex-wrap:wrap;gap:.5rem" aria-label="Technologies">
+              <li style="border-radius:9999px;border:1px solid var(--paper-line);background:var(--paper);padding:.25rem .75rem;font-size:.75rem;font-weight:500;color:var(--paper-body)">Next.js</li>
+              <li style="border-radius:9999px;border:1px solid var(--paper-line);background:var(--paper);padding:.25rem .75rem;font-size:.75rem;font-weight:500;color:var(--paper-body)">React</li>
+              <li style="border-radius:9999px;border:1px solid var(--paper-line);background:var(--paper);padding:.25rem .75rem;font-size:.75rem;font-weight:500;color:var(--paper-body)">Stripe</li>
+              <li style="border-radius:9999px;border:1px solid var(--paper-line);background:var(--paper);padding:.25rem .75rem;font-size:.75rem;font-weight:500;color:var(--paper-body)">Node.js</li>
+              <li style="border-radius:9999px;border:1px solid var(--paper-line);background:var(--paper);padding:.25rem .75rem;font-size:.75rem;font-weight:500;color:var(--paper-body)">MySQL</li>
+              <li style="border-radius:9999px;border:1px solid var(--paper-line);background:var(--paper);padding:.25rem .75rem;font-size:.75rem;font-weight:500;color:var(--paper-body)">Tailwind CSS</li>
+            </ul>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;border-top:1px solid var(--paper-line);padding-top:1rem;margin-top:auto">
+              <a href="mailto:daimrafikhan@gmail.com?subject=About%20your%20E-Commerce%20Store" style="display:inline-flex;min-height:2.75rem;align-items:center;gap:.5rem;border-radius:10px;background:var(--paper-text);padding:0 1rem;font-size:.9375rem;font-weight:600;color:white">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                Ask about this project
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <!-- Chat App (full width) -->
+        <article id="chat-app" class="reveal pop3d-target" style="scroll-margin-top:6rem;display:flex;min-width:0;flex-wrap:wrap;overflow:hidden;border-radius:22px;border:1px solid var(--paper-line);background:var(--paper-card)">
+          <div style="display:flex;min-width:0;flex:1 1 420px;flex-direction:column;gap:1.125rem;padding:1.5rem">
+            <span style="align-self:flex-start;border-radius:9999px;background:var(--accent);padding:.375rem .75rem;font-size:.8125rem;font-weight:600;color:var(--accent-ink)">Real-time messaging</span>
+            <h4 class="font-display" style="font-size:clamp(1.75rem,4vw,2.125rem);font-weight:700;line-height:1.1">Real-Time Chat Application</h4>
+            <p style="font-size:1.0625rem;line-height:1.7;color:var(--paper-body)">WebSocket-based messaging with channels, direct messages, file sharing, and typing indicators. Sub-100ms latency.</p>
+            <p style="font-size:.875rem;color:var(--paper-muted)">React · Socket.io · Node.js · Express · MongoDB · Redis</p>
+          </div>
+          <div aria-hidden="true" style="display:flex;min-height:280px;min-width:0;flex:1 1 420px;align-items:center;justify-content:center;background:var(--paper-text);padding:1.5rem 2rem">
+            <ol style="display:flex;width:100%;max-width:440px;flex-direction:column;gap:.625rem">
+              <li style="display:flex;align-items:center;gap:.875rem;border-radius:.75rem;border:1px solid var(--line);background:var(--surface);padding:.75rem 1rem">
+                <span class="font-mono" style="font-size:.75rem;color:var(--accent)">01</span>
+                <span><span style="font-size:.9375rem;font-weight:600;color:var(--text-strong)">User connects</span><br><span style="font-size:.8125rem;color:var(--faint)">WebSocket handshake + auth</span></span>
+              </li>
+              <li style="display:flex;align-items:center;gap:.875rem;border-radius:.75rem;border:1px solid var(--line);background:var(--surface);padding:.75rem 1rem">
+                <span class="font-mono" style="font-size:.75rem;color:var(--accent)">02</span>
+                <span><span style="font-size:.9375rem;font-weight:600;color:var(--text-strong)">Message sent</span><br><span style="font-size:.8125rem;color:var(--faint)">Persisted to MongoDB, published via Redis</span></span>
+              </li>
+              <li style="display:flex;align-items:center;gap:.875rem;border-radius:.75rem;border:1px solid var(--line);background:var(--surface);padding:.75rem 1rem">
+                <span class="font-mono" style="font-size:.75rem;color:var(--accent)">03</span>
+                <span><span style="font-size:.9375rem;font-weight:600;color:var(--text-strong)">Real-time broadcast</span><br><span style="font-size:.8125rem;color:var(--faint)">Socket.io delivers to all channel members</span></span>
+              </li>
+              <li style="display:flex;align-items:center;justify-content:space-between;border-radius:.75rem;background:var(--accent);padding:.75rem 1rem;color:var(--accent-ink)">
+                <span style="font-size:.9375rem;font-weight:600">Message delivered</span>
+                <span class="font-mono" style="font-size:.75rem">&lt;100ms end-to-end</span>
+              </li>
+            </ol>
+          </div>
+        </article>
+
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══ TAB: Experience ═══ -->
+  <div id="panel-experience" role="tabpanel" class="panel-in" style="display:none;padding-top:2.5rem">
+    <section id="experience" class="container" style="display:flex;flex-direction:column;gap:2.5rem;padding-bottom:6rem">
+      <div class="reveal">
+        <span class="eyebrow" style="color:var(--faint)">Experience</span>
+        <h2 class="section-h2" style="color:var(--text-strong);margin-top:.5rem">Seven years shipping and operating production software.</h2>
+      </div>
+      <ol style="display:flex;flex-direction:column;border-top:1px solid var(--line)">
+        <li class="reveal" style="display:flex;flex-wrap:wrap;gap:2.5rem 2.5rem;border-bottom:1px solid var(--line);padding:2rem 0">
+          <div style="flex:0 0 220px">
+            <span style="font-size:.875rem;color:var(--faint)">2020 — Present</span>
+            <span class="font-display" style="display:block;font-size:1.25rem;font-weight:700;color:var(--text-strong)">Devsinc</span>
+            <span style="font-size:.9375rem;color:var(--text-soft)">Software Engineer</span>
+          </div>
+          <ul style="flex:1 1 420px;display:flex;flex-direction:column;gap:.625rem">
+            <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.9375rem;line-height:1.7;color:var(--muted)">
+              <span style="margin-top:9px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--accent)"></span>
+              Built and maintained scalable web applications for enterprise clients using Ruby on Rails and React
+            </li>
+            <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.9375rem;line-height:1.7;color:var(--muted)">
+              <span style="margin-top:9px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--accent)"></span>
+              Developed full-stack e-commerce platforms with Stripe payment integration and admin dashboards
+            </li>
+            <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.9375rem;line-height:1.7;color:var(--muted)">
+              <span style="margin-top:9px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--accent)"></span>
+              Implemented real-time features using WebSockets and Node.js for collaborative applications
+            </li>
+            <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.9375rem;line-height:1.7;color:var(--muted)">
+              <span style="margin-top:9px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--accent)"></span>
+              Designed and optimized MySQL and MongoDB database schemas for performance at scale
+            </li>
+            <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.9375rem;line-height:1.7;color:var(--muted)">
+              <span style="margin-top:9px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--accent)"></span>
+              Collaborated with cross-functional teams across time zones to deliver projects on schedule
+            </li>
+          </ul>
+        </li>
+        <li class="reveal" style="display:flex;flex-wrap:wrap;gap:2.5rem 2.5rem;border-bottom:1px solid var(--line);padding:2rem 0">
+          <div style="flex:0 0 220px">
+            <span style="font-size:.875rem;color:var(--faint)">2018 — 2020</span>
+            <span class="font-display" style="display:block;font-size:1.25rem;font-weight:700;color:var(--text-strong)">Maple HR</span>
+            <span style="font-size:.9375rem;color:var(--text-soft)">Full Stack Developer</span>
+          </div>
+          <ul style="flex:1 1 420px;display:flex;flex-direction:column;gap:.625rem">
+            <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.9375rem;line-height:1.7;color:var(--muted)">
+              <span style="margin-top:9px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--accent)"></span>
+              Built and maintained HR management platform features using Ruby on Rails and React
+            </li>
+            <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.9375rem;line-height:1.7;color:var(--muted)">
+              <span style="margin-top:9px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--accent)"></span>
+              Developed employee onboarding, payroll, and attendance tracking modules
+            </li>
+            <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.9375rem;line-height:1.7;color:var(--muted)">
+              <span style="margin-top:9px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--accent)"></span>
+              Created REST APIs and integrated third-party services for data synchronization
+            </li>
+            <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.9375rem;line-height:1.7;color:var(--muted)">
+              <span style="margin-top:9px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--accent)"></span>
+              Collaborated with product and design teams to ship user-facing features on schedule
+            </li>
+          </ul>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Education & Achievements -->
+    <section id="education" class="container" style="display:flex;flex-direction:column;gap:2.5rem;padding-bottom:6rem">
+      <div class="reveal">
+        <span class="eyebrow" style="color:var(--faint)">Education &amp; achievements</span>
+        <h2 class="section-h2" style="color:var(--text-strong);margin-top:.5rem">Foundations and recognition.</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:1.25rem">
+        <div class="reveal glass-card" style="padding:1.75rem">
+          <h3 style="font-size:.875rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)">Education</h3>
+          <ul style="margin-top:1.25rem;display:flex;flex-direction:column;gap:1.5rem">
+            <li>
+              <p class="font-display" style="font-size:1.125rem;font-weight:700;color:var(--text-strong)">BS Computer Science</p>
+              <p style="font-size:.9375rem;color:var(--muted);margin-top:.25rem">University Graduate</p>
+            </li>
+          </ul>
+        </div>
+        <div class="reveal glass-card" style="padding:1.75rem">
+          <h3 style="font-size:.875rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)">Achievements</h3>
+          <ul style="margin-top:1.25rem;display:flex;flex-direction:column;gap:1rem">
+            <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.9375rem;color:var(--text)">
+              <svg style="margin-top:2px;flex-shrink:0;color:var(--accent)" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M8.2 12.3 7 21l5-2.5L17 21l-1.2-8.7"/></svg>
+              7+ years of professional development experience across Maple HR and Devsinc
+            </li>
+            <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.9375rem;color:var(--text)">
+              <svg style="margin-top:2px;flex-shrink:0;color:var(--accent)" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M8.2 12.3 7 21l5-2.5L17 21l-1.2-8.7"/></svg>
+              10+ production applications shipped and deployed
+            </li>
+            <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.9375rem;color:var(--text)">
+              <svg style="margin-top:2px;flex-shrink:0;color:var(--accent)" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M8.2 12.3 7 21l5-2.5L17 21l-1.2-8.7"/></svg>
+              Full-stack expertise across frontend, backend, and database technologies
+            </li>
+            <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.9375rem;color:var(--text)">
+              <svg style="margin-top:2px;flex-shrink:0;color:var(--accent)" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M8.2 12.3 7 21l5-2.5L17 21l-1.2-8.7"/></svg>
+              Experience collaborating with international remote teams across time zones
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══ TAB: How I Build ═══ -->
+  <div id="panel-engineering" role="tabpanel" class="panel-in" style="display:none;padding-top:2.5rem">
+    <!-- Engineering -->
+    <section id="engineering" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--ink-2)">
+      <div class="container" style="display:flex;flex-direction:column;gap:3.5rem;padding:6rem 0">
+        <div class="reveal" style="max-width:760px">
+          <span class="eyebrow" style="color:var(--faint)">Full-stack engineering</span>
+          <h2 class="section-h2" style="color:var(--text-strong);margin-top:.5rem">Clean architecture, tested code, and pragmatic decisions.</h2>
+          <p style="font-size:1.0625rem;line-height:1.7;color:var(--muted);margin-top:1rem">I write code that's easy to maintain and hard to break. Every project starts with a clear architecture plan, automated tests, and a deployment strategy.</p>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:1.5rem">
+          <h3 class="font-display" style="font-size:1.375rem;font-weight:700;color:var(--text-strong)">My development workflow</h3>
+          <ol style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem">
+            <li class="reveal glass-card" style="display:flex;gap:1rem;padding:1.25rem">
+              <span style="display:flex;width:2rem;height:2rem;flex-shrink:0;align-items:center;justify-content:center;border-radius:.5rem;background:var(--accent);font-family:var(--font-mono);font-size:.875rem;font-weight:500;color:var(--accent-ink)">1</span>
+              <div>
+                <p style="font-weight:600;color:var(--text-strong)">Plan the architecture</p>
+                <p style="font-size:.9375rem;line-height:1.7;color:var(--muted);margin-top:.25rem">Map out data models, APIs, and component structure before writing code.</p>
+              </div>
+            </li>
+            <li class="reveal glass-card" style="display:flex;gap:1rem;padding:1.25rem">
+              <span style="display:flex;width:2rem;height:2rem;flex-shrink:0;align-items:center;justify-content:center;border-radius:.5rem;background:var(--accent);font-family:var(--font-mono);font-size:.875rem;font-weight:500;color:var(--accent-ink)">2</span>
+              <div>
+                <p style="font-weight:600;color:var(--text-strong)">Build incrementally</p>
+                <p style="font-size:.9375rem;line-height:1.7;color:var(--muted);margin-top:.25rem">Ship features in small, tested iterations — working software every sprint.</p>
+              </div>
+            </li>
+            <li class="reveal glass-card" style="display:flex;gap:1rem;padding:1.25rem">
+              <span style="display:flex;width:2rem;height:2rem;flex-shrink:0;align-items:center;justify-content:center;border-radius:.5rem;background:var(--accent);font-family:var(--font-mono);font-size:.875rem;font-weight:500;color:var(--accent-ink)">3</span>
+              <div>
+                <p style="font-weight:600;color:var(--text-strong)">Test everything</p>
+                <p style="font-size:.9375rem;line-height:1.7;color:var(--muted);margin-top:.25rem">Unit tests, integration tests, and manual QA before every deploy.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:1.5rem">
+          <h3 class="font-display" style="font-size:1.375rem;font-weight:700;color:var(--text-strong)">Architecture building blocks</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem">
+            <div class="reveal glass-card" style="padding:1.25rem">
+              <h4 style="font-weight:600;color:var(--text-strong)">Frontend</h4>
+              <p style="font-size:.9375rem;line-height:1.7;color:var(--muted);margin-top:.5rem">React / Next.js with component-driven architecture and Tailwind CSS.</p>
+            </div>
+            <div class="reveal glass-card" style="padding:1.25rem">
+              <h4 style="font-weight:600;color:var(--text-strong)">Backend</h4>
+              <p style="font-size:.9375rem;line-height:1.7;color:var(--muted);margin-top:.5rem">Node.js / Ruby on Rails APIs with clean separation and RESTful design.</p>
+            </div>
+            <div class="reveal glass-card" style="padding:1.25rem">
+              <h4 style="font-weight:600;color:var(--text-strong)">Database</h4>
+              <p style="font-size:.9375rem;line-height:1.7;color:var(--muted);margin-top:.5rem">MySQL or MongoDB with optimized queries, indexing, and Redis caching.</p>
+            </div>
+            <div class="reveal glass-card" style="padding:1.25rem">
+              <h4 style="font-weight:600;color:var(--text-strong)">Real-time</h4>
+              <p style="font-size:.9375rem;line-height:1.7;color:var(--muted);margin-top:.5rem">WebSocket connections with Socket.io for live collaborative features.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reference architecture diagram -->
+        <div style="display:flex;flex-direction:column;gap:1.5rem">
+          <h3 class="font-display" style="font-size:1.375rem;font-weight:700;color:var(--text-strong)">Reference architecture</h3>
+          <div class="reveal">
+            <figure style="margin:0;border-radius:18px;border:1px solid var(--line);background:var(--surface);padding:1.5rem 2rem">
+              <figcaption style="margin-bottom:1.5rem;font-size:.875rem;color:var(--faint)">Representative architecture; not every project uses all of these components.</figcaption>
+              <div style="display:flex;flex-direction:column;gap:.75rem">
+                <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:stretch">
+                  <div style="flex:1;min-width:140px;border-radius:.75rem;border:1px solid var(--line);background:var(--surface-2);padding:1rem;text-align:center">
+                    <p style="font-weight:600;color:var(--text-strong)">Client</p>
+                    <p style="font-size:.8125rem;color:var(--faint);margin-top:.25rem">React / Next.js UI</p>
+                  </div>
+                  <span style="display:flex;align-items:center;color:var(--faint)">→</span>
+                  <div style="flex:1;min-width:140px;border-radius:.75rem;border:1px solid rgba(200,242,92,.4);background:rgba(200,242,92,.1);padding:1rem;text-align:center">
+                    <p style="font-weight:600;color:var(--text-strong)">API / Services</p>
+                    <p style="font-size:.8125rem;color:var(--faint);margin-top:.25rem">Node or Rails APIs</p>
+                  </div>
+                  <span style="display:flex;align-items:center;color:var(--faint)">→</span>
+                  <div style="flex:1;min-width:140px;border-radius:.75rem;border:1px solid var(--line);background:var(--surface-2);padding:1rem;text-align:center">
+                    <p style="font-weight:600;color:var(--text-strong)">Data Layer</p>
+                    <p style="font-size:.8125rem;color:var(--faint);margin-top:.25rem">MySQL / MongoDB + Redis</p>
+                  </div>
+                </div>
+                <div style="border-top:1px dashed var(--line-strong);padding-top:1.5rem;margin-top:.75rem">
+                  <p style="text-align:center;font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);margin-bottom:.75rem">Optional connections</p>
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.5rem">
+                    <span style="border-radius:.5rem;border:1px dashed var(--line-strong);padding:.5rem .75rem;text-align:center;font-size:.75rem;font-weight:500;color:var(--text-soft)">WebSockets</span>
+                    <span style="border-radius:.5rem;border:1px dashed var(--line-strong);padding:.5rem .75rem;text-align:center;font-size:.75rem;font-weight:500;color:var(--text-soft)">Background jobs</span>
+                    <span style="border-radius:.5rem;border:1px dashed var(--line-strong);padding:.5rem .75rem;text-align:center;font-size:.75rem;font-weight:500;color:var(--text-soft)">Payment gateways</span>
+                    <span style="border-radius:.5rem;border:1px dashed var(--line-strong);padding:.5rem .75rem;text-align:center;font-size:.75rem;font-weight:500;color:var(--text-soft)">File storage</span>
+                    <span style="border-radius:.5rem;border:1px dashed var(--line-strong);padding:.5rem .75rem;text-align:center;font-size:.75rem;font-weight:500;color:var(--text-soft)">Email / SMS</span>
+                    <span style="border-radius:.5rem;border:1px dashed var(--line-strong);padding:.5rem .75rem;text-align:center;font-size:.75rem;font-weight:500;color:var(--text-soft)">Monitoring</span>
+                  </div>
+                </div>
+              </div>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ownership / Consulting -->
+    <section id="consulting" class="container" style="display:flex;flex-direction:column;gap:2.5rem;padding:6rem 0">
+      <div class="reveal" style="max-width:720px">
+        <span class="eyebrow" style="color:var(--faint)">Technical ownership</span>
+        <h2 class="section-h2" style="color:var(--text-strong);margin-top:.5rem">From requirements to production.</h2>
+        <p style="font-size:1.0625rem;line-height:1.7;color:var(--muted);margin-top:1rem">I take ownership of the full development lifecycle — understanding business needs, designing architecture, writing code, and deploying to production.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:2.5rem">
+        <ol style="flex:3 1 420px;display:flex;flex-direction:column">
+          <li class="reveal" style="display:flex;gap:1rem;padding-bottom:1.5rem">
+            <div style="display:flex;flex-direction:column;align-items:center">
+              <span style="display:flex;width:2rem;height:2rem;flex-shrink:0;align-items:center;justify-content:center;border-radius:9999px;border:1px solid var(--accent);font-family:var(--font-mono);font-size:.75rem;font-weight:500;color:var(--accent)">1</span>
+              <span style="margin-top:.25rem;width:1px;flex-grow:1;background:var(--line-strong)"></span>
+            </div>
+            <div style="padding-bottom:.5rem">
+              <p style="font-weight:600;color:var(--text-strong)">Understand requirements</p>
+              <p style="font-size:.9375rem;line-height:1.7;color:var(--muted);margin-top:.25rem">Deep-dive into what the business actually needs before writing any code.</p>
+            </div>
+          </li>
+          <li class="reveal" style="display:flex;gap:1rem;padding-bottom:1.5rem">
+            <div style="display:flex;flex-direction:column;align-items:center">
+              <span style="display:flex;width:2rem;height:2rem;flex-shrink:0;align-items:center;justify-content:center;border-radius:9999px;border:1px solid var(--accent);font-family:var(--font-mono);font-size:.75rem;font-weight:500;color:var(--accent)">2</span>
+              <span style="margin-top:.25rem;width:1px;flex-grow:1;background:var(--line-strong)"></span>
+            </div>
+            <div style="padding-bottom:.5rem">
+              <p style="font-weight:600;color:var(--text-strong)">Design the system</p>
+              <p style="font-size:.9375rem;line-height:1.7;color:var(--muted);margin-top:.25rem">Data models, API contracts, and component architecture — documented before coding starts.</p>
+            </div>
+          </li>
+          <li class="reveal" style="display:flex;gap:1rem;padding-bottom:1.5rem">
+            <div style="display:flex;flex-direction:column;align-items:center">
+              <span style="display:flex;width:2rem;height:2rem;flex-shrink:0;align-items:center;justify-content:center;border-radius:9999px;border:1px solid var(--accent);font-family:var(--font-mono);font-size:.75rem;font-weight:500;color:var(--accent)">3</span>
+              <span style="margin-top:.25rem;width:1px;flex-grow:1;background:var(--line-strong)"></span>
+            </div>
+            <div style="padding-bottom:.5rem">
+              <p style="font-weight:600;color:var(--text-strong)">Build and test</p>
+              <p style="font-size:.9375rem;line-height:1.7;color:var(--muted);margin-top:.25rem">Clean, tested code with CI/CD pipelines. Working software delivered every sprint.</p>
+            </div>
+          </li>
+          <li class="reveal" style="display:flex;gap:1rem">
+            <div style="display:flex;flex-direction:column;align-items:center">
+              <span style="display:flex;width:2rem;height:2rem;flex-shrink:0;align-items:center;justify-content:center;border-radius:9999px;border:1px solid var(--accent);font-family:var(--font-mono);font-size:.75rem;font-weight:500;color:var(--accent)">4</span>
+            </div>
+            <div>
+              <p style="font-weight:600;color:var(--text-strong)">Deploy and iterate</p>
+              <p style="font-size:.9375rem;line-height:1.7;color:var(--muted);margin-top:.25rem">Zero-downtime deployments, monitoring, and continuous improvement based on user feedback.</p>
+            </div>
+          </li>
+        </ol>
+        <div class="reveal" style="flex:2 1 320px">
+          <figure style="margin:0;border-radius:18px;border:1px solid var(--line);background:var(--surface);padding:1.75rem">
+            <p style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)">In plain language</p>
+            <blockquote class="font-display" style="font-size:1.25rem;line-height:1.6;color:var(--text-strong);margin-top:.75rem">"We use Rails for the API because it gives us convention over configuration — we ship features faster without debating folder structure every sprint."</blockquote>
+            <figcaption style="margin-top:1rem;font-size:.875rem;color:var(--faint)">How I explain an architecture trade-off to a non-technical stakeholder</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══ TAB: About ═══ -->
+  <div id="panel-about" role="tabpanel" class="panel-in" style="display:none;padding-top:2.5rem">
+    <section id="about" class="container" style="display:flex;flex-direction:column;gap:2.5rem;padding:2rem 0 6rem">
+      <div class="reveal" style="max-width:720px">
+        <span class="eyebrow" style="color:var(--faint)">About</span>
+        <h2 class="section-h2" style="color:var(--text-strong);margin-top:.5rem">Engineer first, always learning.</h2>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:2.5rem">
+        <div style="flex:2 1 480px;display:flex;flex-direction:column;gap:1.25rem">
+          <p class="reveal" style="font-size:1.0625rem;line-height:1.7;color:var(--muted)">I'm a full-stack developer based in Pakistan, working remotely with teams worldwide. Over 7+ years at Maple HR and Devsinc, I've been building web applications that solve real business problems — from HR platforms to social apps and e-commerce stores.</p>
+          <p class="reveal" style="font-size:1.0625rem;line-height:1.7;color:var(--muted)">My approach is simple: understand the problem deeply, choose the right tools, write clean code, and ship reliably. I believe in pragmatic engineering — the best architecture is the one that gets the job done and can evolve with the business.</p>
+          <p class="reveal" style="font-size:1.0625rem;line-height:1.7;color:var(--muted)">When I'm not coding, I'm exploring new technologies, contributing to open source, or mentoring junior developers. I'm always looking for interesting projects and teams to work with.</p>
+        </div>
+        <div class="reveal" style="flex:1 1 300px">
+          <aside style="border-radius:18px;border:1px solid var(--line);background:var(--surface);padding:1.75rem">
+            <h3 style="font-size:.875rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)">Focus areas</h3>
+            <ul style="margin-top:1rem;display:flex;flex-direction:column;gap:.75rem">
+              <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.9375rem;color:var(--text)"><span style="margin-top:7px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--accent)"></span>Full-stack web development</li>
+              <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.9375rem;color:var(--text)"><span style="margin-top:7px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--accent)"></span>Payment &amp; e-commerce systems</li>
+              <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.9375rem;color:var(--text)"><span style="margin-top:7px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--accent)"></span>Real-time applications</li>
+              <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.9375rem;color:var(--text)"><span style="margin-top:7px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--accent)"></span>Database design &amp; optimization</li>
+              <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.9375rem;color:var(--text)"><span style="margin-top:7px;width:6px;height:6px;flex-shrink:0;border-radius:9999px;background:var(--accent)"></span>API architecture</li>
+            </ul>
+            <div style="margin-top:1.5rem;border-top:1px solid var(--line);padding-top:1rem">
+              <p style="font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)">Based in</p>
+              <p style="font-size:.9375rem;font-weight:500;color:var(--text-strong);margin-top:.25rem">Remote · Pakistan · UTC+5</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══ TAB: Services & FAQ ═══ -->
+  <div id="panel-services" role="tabpanel" class="panel-in" style="display:none;padding-top:2.5rem">
+    <!-- Services -->
+    <section id="services" class="container" style="display:flex;flex-direction:column;gap:2.5rem;padding:6rem 0">
+      <div class="reveal" style="max-width:680px">
+        <span class="eyebrow" style="color:var(--faint)">How I can help</span>
+        <h2 class="section-h2" style="color:var(--text-strong);margin-top:.5rem">From an idea to a feature your users rely on.</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1.25rem">
+        <article class="reveal glass-card" style="display:flex;flex-direction:column;gap:.75rem;padding:1.75rem">
+          <span class="font-mono" style="font-size:.8125rem;color:var(--accent)">01</span>
+          <h3 class="font-display" style="font-size:1.375rem;font-weight:700;color:var(--text-strong)">Full-Stack Development</h3>
+          <p style="font-size:1rem;line-height:1.7;color:var(--muted)">End-to-end web application development with Ruby on Rails, React, Next.js, and Node.js.</p>
+        </article>
+        <article class="reveal glass-card" style="display:flex;flex-direction:column;gap:.75rem;padding:1.75rem">
+          <span class="font-mono" style="font-size:.8125rem;color:var(--accent)">02</span>
+          <h3 class="font-display" style="font-size:1.375rem;font-weight:700;color:var(--text-strong)">API Development</h3>
+          <p style="font-size:1rem;line-height:1.7;color:var(--muted)">RESTful API design and implementation — clean, documented, and built to scale.</p>
+        </article>
+        <article class="reveal glass-card" style="display:flex;flex-direction:column;gap:.75rem;padding:1.75rem">
+          <span class="font-mono" style="font-size:.8125rem;color:var(--accent)">03</span>
+          <h3 class="font-display" style="font-size:1.375rem;font-weight:700;color:var(--text-strong)">Payment Integration</h3>
+          <p style="font-size:1rem;line-height:1.7;color:var(--muted)">Stripe and payment gateway integration for e-commerce and subscription platforms.</p>
+        </article>
+        <article class="reveal glass-card" style="display:flex;flex-direction:column;gap:.75rem;padding:1.75rem">
+          <span class="font-mono" style="font-size:.8125rem;color:var(--accent)">04</span>
+          <h3 class="font-display" style="font-size:1.375rem;font-weight:700;color:var(--text-strong)">Real-Time Features</h3>
+          <p style="font-size:1rem;line-height:1.7;color:var(--muted)">WebSocket-based live features for chat, notifications, and collaborative applications.</p>
+        </article>
+      </div>
+
+      <!-- Ways to work together -->
+      <div style="display:flex;flex-direction:column;gap:1.25rem;padding-top:1.5rem">
+        <h3 class="font-display" style="font-size:1.625rem;font-weight:700;color:var(--text-strong)">Ways to work together</h3>
+        <ul style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1.25rem">
+          <li class="reveal glass-card" style="display:flex;flex-direction:column;gap:.75rem;padding:1.75rem;border-color:var(--line-strong)">
+            <h4 class="font-display" style="font-size:1.25rem;font-weight:700;color:var(--text-strong)">Full-time role</h4>
+            <p style="font-size:1rem;line-height:1.7;color:var(--muted)">Join your team as a full-stack developer, owning features end to end.</p>
+            <p style="font-size:.875rem;color:var(--faint)">Best for: Teams building web products who need a senior full-stack engineer</p>
+            <a href="mailto:daimrafikhan@gmail.com" style="margin-top:auto;padding-top:.5rem;font-size:.9375rem;font-weight:600;color:var(--accent)">Talk about this →</a>
+          </li>
+          <li class="reveal glass-card" style="display:flex;flex-direction:column;gap:.75rem;padding:1.75rem;border-color:var(--line-strong)">
+            <h4 class="font-display" style="font-size:1.25rem;font-weight:700;color:var(--text-strong)">Contract project</h4>
+            <p style="font-size:1rem;line-height:1.7;color:var(--muted)">Deliver a complete feature or product on a fixed timeline.</p>
+            <p style="font-size:.875rem;color:var(--faint)">Best for: Specific deliverables with clear scope and deadline</p>
+            <a href="mailto:daimrafikhan@gmail.com" style="margin-top:auto;padding-top:.5rem;font-size:.9375rem;font-weight:600;color:var(--accent)">Talk about this →</a>
+          </li>
+          <li class="reveal glass-card" style="display:flex;flex-direction:column;gap:.75rem;padding:1.75rem;border-color:var(--line-strong)">
+            <h4 class="font-display" style="font-size:1.25rem;font-weight:700;color:var(--text-strong)">Technical consulting</h4>
+            <p style="font-size:1rem;line-height:1.7;color:var(--muted)">Architecture review, code audit, or technical guidance for your team.</p>
+            <p style="font-size:.875rem;color:var(--faint)">Best for: Teams needing expert guidance on Rails, React, or Node.js</p>
+            <a href="mailto:daimrafikhan@gmail.com" style="margin-top:auto;padding-top:.5rem;font-size:.9375rem;font-weight:600;color:var(--accent)">Talk about this →</a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Working promises -->
+    <div class="container" style="padding-bottom:2rem">
+      <ul style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:1.75rem 0">
+        <li style="display:flex;align-items:flex-start;gap:.75rem">
+          <svg style="margin-top:2px;flex-shrink:0;color:var(--accent)" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+          <span style="font-size:.9375rem;line-height:1.5;color:var(--text-soft)"><strong style="color:var(--text-strong)">Responsive</strong><br>Reply within hours, available 7 days</span>
+        </li>
+        <li style="display:flex;align-items:flex-start;gap:.75rem">
+          <svg style="margin-top:2px;flex-shrink:0;color:var(--accent)" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>
+          <span style="font-size:.9375rem;line-height:1.5;color:var(--text-soft)"><strong style="color:var(--text-strong)">Ship fast</strong><br>Incremental delivery, working software every sprint</span>
+        </li>
+        <li style="display:flex;align-items:flex-start;gap:.75rem">
+          <svg style="margin-top:2px;flex-shrink:0;color:var(--accent)" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 19 7v5c0 4-3 7-7 9-4-2-7-5-7-9V7z"/></svg>
+          <span style="font-size:.9375rem;line-height:1.5;color:var(--text-soft)"><strong style="color:var(--text-strong)">Production-grade</strong><br>Tested, monitored, and deployed with CI/CD</span>
+        </li>
+        <li style="display:flex;align-items:flex-start;gap:.75rem">
+          <svg style="margin-top:2px;flex-shrink:0;color:var(--accent)" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7"/></svg>
+          <span style="font-size:.9375rem;line-height:1.5;color:var(--text-soft)"><strong style="color:var(--text-strong)">Clean code</strong><br>Readable, maintainable, well-documented</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- FAQ -->
+    <section id="faq" class="container" style="display:flex;flex-direction:column;gap:2rem;padding-bottom:6rem">
+      <div style="max-width:680px">
+        <span class="eyebrow" style="color:var(--faint)">FAQ</span>
+        <h2 class="section-h2" style="color:var(--text-strong);margin-top:.5rem">Questions people ask before reaching out.</h2>
+      </div>
+      <div style="display:flex;flex-direction:column;border-top:1px solid var(--line)">
+        <details style="border-bottom:1px solid var(--line)">
+          <summary style="display:flex;min-height:3.5rem;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0;font-size:1.125rem;font-weight:600;color:var(--text-strong)">What's your tech stack?<span style="font-size:1.5rem;color:var(--accent);transition:transform .3s">+</span></summary>
+          <p style="max-width:760px;padding-bottom:1.25rem;font-size:1rem;line-height:1.7;color:var(--muted)">My primary stack is Ruby on Rails and React/Next.js for full-stack development, with Node.js/Express for API services. I use MySQL and MongoDB for databases, Redis for caching, and Tailwind CSS for styling.</p>
+        </details>
+        <details style="border-bottom:1px solid var(--line)">
+          <summary style="display:flex;min-height:3.5rem;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0;font-size:1.125rem;font-weight:600;color:var(--text-strong)">Do you work remotely?<span style="font-size:1.5rem;color:var(--accent);transition:transform .3s">+</span></summary>
+          <p style="max-width:760px;padding-bottom:1.25rem;font-size:1rem;line-height:1.7;color:var(--muted)">Yes, I work remotely from Pakistan (UTC+5) and have experience collaborating with distributed teams across different time zones. I'm responsive during overlapping hours and async-first otherwise.</p>
+        </details>
+        <details style="border-bottom:1px solid var(--line)">
+          <summary style="display:flex;min-height:3.5rem;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0;font-size:1.125rem;font-weight:600;color:var(--text-strong)">What kind of projects do you take on?<span style="font-size:1.5rem;color:var(--accent);transition:transform .3s">+</span></summary>
+          <p style="max-width:760px;padding-bottom:1.25rem;font-size:1rem;line-height:1.7;color:var(--muted)">I focus on full-stack web applications — e-commerce platforms, social apps, real-time messaging, and SaaS products. I'm comfortable with both greenfield projects and maintaining existing codebases.</p>
+        </details>
+        <details style="border-bottom:1px solid var(--line)">
+          <summary style="display:flex;min-height:3.5rem;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0;font-size:1.125rem;font-weight:600;color:var(--text-strong)">How do you handle communication?<span style="font-size:1.5rem;color:var(--accent);transition:transform .3s">+</span></summary>
+          <p style="max-width:760px;padding-bottom:1.25rem;font-size:1rem;line-height:1.7;color:var(--muted)">I believe in async-first communication with regular sync check-ins. I document my work, provide progress updates, and am responsive during overlapping working hours.</p>
+        </details>
+        <details style="border-bottom:1px solid var(--line)">
+          <summary style="display:flex;min-height:3.5rem;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0;font-size:1.125rem;font-weight:600;color:var(--text-strong)">What's your availability?<span style="font-size:1.5rem;color:var(--accent);transition:transform .3s">+</span></summary>
+          <p style="max-width:760px;padding-bottom:1.25rem;font-size:1rem;line-height:1.7;color:var(--muted)">I'm currently open to new opportunities — both full-time roles and contract work. I can typically start within 1-2 weeks.</p>
+        </details>
+        <details style="border-bottom:1px solid var(--line)">
+          <summary style="display:flex;min-height:3.5rem;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0;font-size:1.125rem;font-weight:600;color:var(--text-strong)">Can you work with an existing codebase?<span style="font-size:1.5rem;color:var(--accent);transition:transform .3s">+</span></summary>
+          <p style="max-width:760px;padding-bottom:1.25rem;font-size:1rem;line-height:1.7;color:var(--muted)">Absolutely. A large part of my work at Devsinc involves maintaining and extending existing Rails and React applications. I'm experienced with code reviews, refactoring, and gradual modernization.</p>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══ TAB: Contact ═══ -->
+  <div id="panel-contact" role="tabpanel" class="panel-in" style="display:none;padding-top:2.5rem">
+    <section id="contact" class="container" style="padding-bottom:4rem;padding-top:2rem">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2rem;border-radius:28px;background:var(--accent);padding:clamp(1.5rem,6vw,4.5rem);color:var(--accent-ink)">
+        <div style="flex:1 1 440px;display:flex;flex-direction:column;gap:1.5rem">
+          <h2 class="font-display" style="font-size:clamp(2rem,4.4vw,3.5rem);font-weight:700;line-height:1.05;letter-spacing:-.02em">Let's build something great.</h2>
+          <ol style="display:flex;flex-direction:column;gap:.875rem">
+            <li style="display:flex;align-items:baseline;gap:.875rem">
+              <span class="font-mono" style="font-size:.875rem;font-weight:500">01</span>
+              <span style="font-size:1.0625rem;line-height:1.5;color:#1f2430"><strong>Tell me about your project</strong> — what you're building, the timeline, and your team.</span>
+            </li>
+            <li style="display:flex;align-items:baseline;gap:.875rem">
+              <span class="font-mono" style="font-size:.875rem;font-weight:500">02</span>
+              <span style="font-size:1.0625rem;line-height:1.5;color:#1f2430"><strong>I'll review and respond</strong> — with questions, ideas, and my availability.</span>
+            </li>
+            <li style="display:flex;align-items:baseline;gap:.875rem">
+              <span class="font-mono" style="font-size:.875rem;font-weight:500">03</span>
+              <span style="font-size:1.0625rem;line-height:1.5;color:#1f2430"><strong>We start building</strong> — with clear milestones, regular check-ins, and working software.</span>
+            </li>
+          </ol>
+          <div style="display:flex;flex-wrap:wrap;gap:.75rem">
+            <button type="button" id="contactCopyEmail" style="display:inline-flex;min-height:52px;align-items:center;gap:.625rem;border-radius:.75rem;background:var(--ink);padding:0 1.5rem;font-weight:600;color:white;border:none;cursor:pointer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <span id="contactEmailText">daimrafikhan@gmail.com</span>
+            </button>
+          </div>
+          <p style="font-size:.9375rem;color:#1f2430">Hiring for a full-time role? <a href="/portfolio/resume.html" target="_blank" rel="noopener noreferrer" style="font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:4px">View my resume →</a></p>
+        </div>
+        <form id="contactForm" aria-label="Send a message" style="flex:1 1 360px;display:flex;flex-direction:column;gap:1rem;border-radius:20px;background:var(--ink);padding:1.75rem;color:var(--text)">
+          <p class="font-display" style="font-size:1.25rem;font-weight:700;color:var(--text-strong)">Or tell me what you're building</p>
+          <label style="display:flex;flex-direction:column;gap:.375rem;font-size:.875rem;color:var(--text-soft)">
+            Your name
+            <input required type="text" autocomplete="name" id="formName" style="min-height:3rem;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);padding:0 .875rem;font-size:1rem;color:var(--text-strong)">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:.375rem;font-size:.875rem;color:var(--text-soft)">
+            Your email
+            <input type="email" autocomplete="email" id="formEmail" style="min-height:3rem;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);padding:0 .875rem;font-size:1rem;color:var(--text-strong)">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:.375rem;font-size:.875rem;color:var(--text-soft)">
+            What are you building?
+            <textarea required rows="3" id="formMessage" style="min-height:3rem;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);padding:.75rem .875rem;font-size:1rem;color:var(--text-strong);resize:vertical"></textarea>
+          </label>
+          <button type="submit" style="min-height:52px;border-radius:.75rem;background:var(--accent);font-size:1.0625rem;font-weight:600;color:var(--accent-ink);border:none;cursor:pointer;transition:background .2s">Send by email</button>
+          <p id="formStatus" style="text-align:center;font-size:.8125rem;color:var(--faint)">Available 7 days a week · replies within a few hours</p>
+        </form>
+      </div>
+    </section>
+  </div>
+
+</div><!-- /explore -->
+</main>
+
+<!-- ═══════════════════ FOOTER ═══════════════════ -->
+<footer data-scene="end" class="container" style="display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:7rem;padding-top:8rem">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:1.5rem;text-align:center">
+    <p class="font-mono" style="font-size:.875rem;color:var(--faint)">Looking for a full-stack developer?</p>
+    <h2 class="font-display" style="font-size:clamp(2rem,4vw,3.25rem);font-weight:700;line-height:1.05;letter-spacing:-.03em;color:var(--text-strong)">Let's ship your next product.</h2>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem">
+      <a href="mailto:daimrafikhan@gmail.com" class="btn-glow">
+        Get in touch
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </a>
+      <a href="/portfolio/resume.html" target="_blank" rel="noopener noreferrer" class="btn-outline">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12"/><path d="m7 12 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Resume
+      </a>
+    </div>
+  </div>
+  <div style="margin-top:4rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:1rem .75rem;border-top:1px solid rgba(255,255,255,.1);padding-top:1.5rem;font-family:var(--font-mono);font-size:.75rem;color:var(--faint)">
+    <span style="display:flex;gap:1.25rem">
+      <a href="https://github.com/daimkhan01" target="_blank" rel="noopener noreferrer" style="display:inline-flex;min-height:2.75rem;align-items:center;gap:.375rem;color:var(--text-soft);transition:color .2s">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.85 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.46-1.18-1.11-1.49-1.11-1.49-.9-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.32 9.32 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.03 10.03 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+        GitHub
+      </a>
+      <a href="https://pk.linkedin.com/in/muhammad-daim-khan-b416372b8" target="_blank" rel="noopener noreferrer" style="display:inline-flex;min-height:2.75rem;align-items:center;gap:.375rem;color:var(--text-soft);transition:color .2s">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
+        LinkedIn
+      </a>
+    </span>
+    <span style="margin-right:auto;color:var(--faint)">&copy; 2024 Muhammad Daim Khan</span>
+  </div>
+</footer>
+
+<!-- ═══════════════════ MOBILE CTA ═══════════════════ -->
+<div class="mobile-cta" id="mobileCta" aria-hidden="true">
+  <div style="max-width:28rem;margin:0 auto;display:flex;gap:.625rem">
+    <a href="mailto:daimrafikhan@gmail.com" style="display:inline-flex;min-height:3rem;flex:1;align-items:center;justify-content:center;border-radius:.75rem;background:var(--accent);font-weight:600;color:var(--accent-ink)">Get in touch</a>
+    <a href="mailto:daimrafikhan@gmail.com?subject=Found%20your%20portfolio" aria-label="Email Daim" style="display:inline-flex;min-height:3rem;align-items:center;justify-content:center;gap:.5rem;border-radius:.75rem;border:1px solid var(--line-strong);padding:0 1rem;font-weight:600;color:var(--text-strong)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+      Email
+    </a>
+  </div>
+</div>
+
+<!-- ═══════════════════ JAVASCRIPT ═══════════════════ -->
+<script is:inline>
+(function(){
+  'use strict';
+
+  // ── Scroll progress bar ──
+  const sp = document.getElementById('scrollProgress');
+  function updateScrollProgress() {
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    sp.style.transform = h > 0 ? `scaleX(${window.scrollY / h})` : 'scaleX(0)';
+  }
+  window.addEventListener('scroll', updateScrollProgress, {passive:true});
+
+  // ── Nav scroll state ──
+  const header = document.getElementById('siteHeader');
+  function updateNav() {
+    const s = window.scrollY > 8;
+    header.style.borderColor = s ? 'rgba(255,255,255,0.1)' : 'transparent';
+    header.style.background = s ? 'rgba(11,13,18,0.6)' : 'transparent';
+    header.style.backdropFilter = s ? 'blur(16px)' : 'none';
+    header.style.webkitBackdropFilter = s ? 'blur(16px)' : 'none';
+  }
+  window.addEventListener('scroll', updateNav, {passive:true});
+  updateNav();
+
+  // ── Responsive nav ──
+  const dNav = document.getElementById('desktopNav');
+  const mBtns = document.getElementById('mobileNavBtns');
+  const mq = window.matchMedia('(min-width:1024px)');
+  function checkNav(){
+    dNav.style.display = mq.matches ? 'flex' : 'none';
+    mBtns.style.display = mq.matches ? 'none' : 'flex';
+  }
+  mq.addEventListener('change', checkNav); checkNav();
+
+  // ── Mobile menu ──
+  const menuToggle = document.getElementById('menuToggle');
+  const mobileMenu = document.getElementById('mobileMenu');
+  let menuOpen = false;
+  menuToggle.addEventListener('click', () => {
+    menuOpen = !menuOpen;
+    mobileMenu.style.display = menuOpen ? 'block' : 'none';
+    menuToggle.setAttribute('aria-label', menuOpen ? 'Close menu' : 'Open menu');
+    menuToggle.innerHTML = menuOpen
+      ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+      : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+  });
+  document.querySelectorAll('.mobile-nav-link').forEach(a => {
+    a.addEventListener('click', () => { menuOpen = false; mobileMenu.style.display = 'none'; });
+  });
+
+  // ── Cursor glow ──
+  const glow = document.getElementById('cursorGlow');
+  window.addEventListener('pointermove', e => {
+    glow.style.left = e.clientX + 'px';
+    glow.style.top = e.clientY + 'px';
+  }, {passive:true});
+
+  // ── Spotlight on glass cards ──
+  window.addEventListener('pointermove', e => {
+    const card = e.target.closest && e.target.closest('.glass-card,.evidence-card');
+    if(!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, {passive:true});
+
+  // ── Reveal on scroll ──
+  const reveals = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    const rio = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting){
+          entry.target.classList.add('is-visible');
+          rio.unobserve(entry.target);
+        }
+      });
+    }, {threshold:0.12, rootMargin:'0px 0px -40px 0px'});
+    reveals.forEach(el => rio.observe(el));
+    setTimeout(() => reveals.forEach(el => el.classList.add('is-visible')), 1200);
+  } else {
+    reveals.forEach(el => el.classList.add('is-visible'));
+  }
+
+  // ── CountUp ──
+  document.querySelectorAll('[data-countup]').forEach(el => {
+    const target = parseInt(el.dataset.countup);
+    const suffix = el.textContent.replace(/[\d]/g, '');
+    const io = new IntersectionObserver(entries => {
+      if(!entries[0].isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now();
+      (function tick(t){
+        const p = Math.min((t - t0) / 1400, 1);
+        el.textContent = Math.round(target * (1 - Math.pow(1-p,3))) + suffix;
+        if(p < 1) requestAnimationFrame(tick);
+      })(performance.now());
+    });
+    io.observe(el);
+  });
+
+  // ── Copy email ──
+  function showToast(text){
+    const c = document.getElementById('toastContainer');
+    c.innerHTML = '<div class="toast-in" style="pointer-events:auto;display:flex;align-items:center;gap:.75rem;border-radius:9999px;border:1px solid rgba(200,242,92,.4);background:rgba(11,13,18,.9);padding:.625rem 1rem .625rem 1rem;font-size:.875rem;font-weight:600;color:var(--text-strong);box-shadow:0 20px 60px -10px rgba(0,0,0,.9);backdrop-filter:blur(16px)"><span style="color:var(--accent)">✓</span> '+text+'</div>';
+    setTimeout(() => c.innerHTML = '', 3200);
+  }
+
+  document.getElementById('copyEmailBtn').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText('daimrafikhan@gmail.com');
+      document.getElementById('emailText').textContent = 'Email copied ✓';
+      showToast('Email address copied');
+      setTimeout(() => document.getElementById('emailText').textContent = 'daimrafikhan@gmail.com', 2500);
+    } catch { window.prompt('Copy email:', 'daimrafikhan@gmail.com'); }
+  });
+
+  document.getElementById('contactCopyEmail').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText('daimrafikhan@gmail.com');
+      document.getElementById('contactEmailText').textContent = 'Email copied ✓';
+      showToast('Email address copied');
+      setTimeout(() => document.getElementById('contactEmailText').textContent = 'daimrafikhan@gmail.com', 2500);
+    } catch { window.prompt('Copy email:', 'daimrafikhan@gmail.com'); }
+  });
+
+  // ── data-copy links (LinkedIn, GitHub) — copy on click, still navigate ──
+  document.addEventListener('click', async e => {
+    const a = e.target.closest('a[data-copy]');
+    if(!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    try {
+      await navigator.clipboard.writeText(a.href);
+      showToast(a.dataset.copy + ' link copied');
+    } catch {}
+  });
+
+  // ── Contact form ──
+  document.getElementById('contactForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const n = document.getElementById('formName').value;
+    const em = document.getElementById('formEmail').value;
+    const msg = document.getElementById('formMessage').value;
+    const subject = 'Project enquiry from ' + (n || 'your site');
+    const body = "Hi Daim, I'm " + n + (em ? ' (' + em + ')' : '') + ".\n\n" + msg;
+    window.location.href = 'mailto:daimrafikhan@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    document.getElementById('formStatus').innerHTML = 'If no email app opened, write to <strong style="color:var(--text-strong)">daimrafikhan@gmail.com</strong>.';
+  });
+
+  // ── Explorer tabs ──
+  const tabs = document.querySelectorAll('[data-tab]');
+  const panels = {};
+  tabs.forEach(t => { panels[t.dataset.tab] = document.getElementById('panel-' + t.dataset.tab); });
+  function selectTab(id){
+    tabs.forEach(t => {
+      const on = t.dataset.tab === id;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on);
+    });
+    Object.entries(panels).forEach(([k, p]) => {
+      p.style.display = k === id ? 'block' : 'none';
+      if(k === id) p.classList.add('panel-in');
+    });
+  }
+  tabs.forEach(t => t.addEventListener('click', () => {
+    selectTab(t.dataset.tab);
+    t.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+    history.replaceState(null, '', '#' + t.dataset.tab);
+  }));
+
+  // Hash handling
+  function handleHash(){
+    const h = decodeURIComponent(location.hash.slice(1));
+    if(!h) return;
+    const tabMap = {
+      work:'work','social-media':'work',ecommerce:'work','chat-app':'work',
+      experience:'experience',education:'experience',
+      engineering:'engineering',consulting:'engineering',
+      about:'about',
+      services:'services',faq:'services',
+      contact:'contact'
+    };
+    if(tabMap[h]) selectTab(tabMap[h]);
+  }
+  handleHash();
+  window.addEventListener('hashchange', handleHash);
+
+  // ── Skill filter ──
+  const skillBtns = document.querySelectorAll('[data-skill]');
+  const evidenceCards = document.querySelectorAll('#evidenceGrid li');
+  let activeSkill = null;
+  skillBtns.forEach(btn => btn.addEventListener('click', () => {
+    const skill = btn.dataset.skill;
+    if(skill === 'all' || skill === activeSkill){ activeSkill = null; }
+    else { activeSkill = skill; }
+    skillBtns.forEach(b => b.classList.toggle('active', activeSkill ? b.dataset.skill === activeSkill : b.dataset.skill === 'all'));
+    let hits = 0;
+    evidenceCards.forEach(card => {
+      const tags = card.dataset.evidenceTags || '';
+      const match = !activeSkill || tags.toLowerCase().includes(activeSkill.toLowerCase());
+      card.querySelector('.evidence-card').classList.toggle('dimmed', !match);
+      card.querySelector('.evidence-card').classList.toggle('matched', match && !!activeSkill);
+      if(match) hits++;
+    });
+    const summary = document.getElementById('skillSummary');
+    summary.textContent = activeSkill
+      ? activeSkill + ': ' + hits + ' match' + (hits !== 1 ? 'es' : '')
+      : '3 production projects · 2 roles · 7+ years';
+  }));
+
+  // ── Scene dots ──
+  const dotSections = document.querySelectorAll('[data-scene]');
+  const dots = document.querySelectorAll('[data-dot-id]');
+  if('IntersectionObserver' in window){
+    const dio = new IntersectionObserver(entries => {
+      const best = entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+      if(!best) return;
+      const scene = best.target.dataset.scene;
+      dots.forEach(d => d.classList.toggle('active', d.dataset.dotId === scene));
+    }, {threshold:[0.15,0.35,0.6]});
+    dotSections.forEach(el => dio.observe(el));
+  }
+  document.querySelectorAll('.scene-dot-link').forEach(a => {
+    a.addEventListener('mouseenter', () => a.querySelector('span:first-child').style.opacity = '1');
+    a.addEventListener('mouseleave', () => a.querySelector('span:first-child').style.opacity = '0');
+    a.addEventListener('focus', () => a.querySelector('span:first-child').style.opacity = '1');
+    a.addEventListener('blur', () => a.querySelector('span:first-child').style.opacity = '0');
+  });
+
+  // ── Mobile CTA ──
+  const mcta = document.getElementById('mobileCta');
+  function updateMobileCta(){
+    const contact = document.getElementById('contact');
+    const nearContact = contact ? contact.getBoundingClientRect().top < window.innerHeight : false;
+    const show = window.scrollY > 600 && !nearContact;
+    mcta.classList.toggle('show', show);
+    mcta.setAttribute('aria-hidden', !show);
+  }
+  window.addEventListener('scroll', updateMobileCta, {passive:true});
+
+  // ── Particle Scene (Canvas) ──
+  const canvas = document.getElementById('particleCanvas');
+  const ctx = canvas.getContext('2d');
+  const isSmall = window.matchMedia('(max-width:1023px)').matches;
+  const N = isSmall ? 1100 : 2400;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  function sphere(n){
+    const pts = [];
+    const g = Math.PI*(3-Math.sqrt(5));
+    for(let i=0;i<n;i++){
+      const y=1-(i/(n-1))*2, r=Math.sqrt(1-y*y), t=g*i;
+      const k=1+(Math.random()-.5)*.06;
+      pts.push([Math.cos(t)*r*k, y*k, Math.sin(t)*r*k]);
+    }
+    return pts;
+  }
+  function network(n){
+    const nodes=sphere(16).map(([x,y,z])=>[x*.95,y*.95,z*.95]);
+    const edges=[];
+    nodes.forEach((a,i)=>{
+      const near=nodes.map((b,j)=>[j,(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2]).filter(([j])=>j!==i).sort((p,q)=>p[1]-q[1]).slice(0,3);
+      near.forEach(([j])=>i<j&&edges.push([i,j]));
+    });
+    const pts=[];
+    for(let i=0;i<n;i++){
+      if(i%3===0){const c=nodes[i%nodes.length],r=.075;pts.push([c[0]+(Math.random()-.5)*r,c[1]+(Math.random()-.5)*r,c[2]+(Math.random()-.5)*r]);}
+      else{const[a,b]=edges[i%edges.length],p=nodes[a],q=nodes[b],t=Math.random(),j=.012;pts.push([p[0]+(q[0]-p[0])*t+(Math.random()-.5)*j,p[1]+(q[1]-p[1])*t+(Math.random()-.5)*j,p[2]+(q[2]-p[2])*t+(Math.random()-.5)*j]);}
+    }
+    return pts;
+  }
+  function torusKnot(n){
+    const pts=[];
+    for(let i=0;i<n;i++){
+      const t=(i/n)*Math.PI*2,p=2,q=3,r=.55+.25*Math.cos(q*t);
+      const base=[r*Math.cos(p*t),r*Math.sin(p*t),.25*Math.sin(q*t)];
+      const a=Math.random()*Math.PI*2,tube=.09*Math.sqrt(Math.random());
+      pts.push([base[0]+Math.cos(a)*tube,base[1]+Math.sin(a)*tube,base[2]+Math.cos(a+1)*tube]);
+    }
+    return pts.map(([x,y,z])=>[x*1.15,y*1.15,z*1.6]);
+  }
+
+  const spacer=Math.min(window.innerHeight*.28,240);
+  const phoneCy=(72+spacer/2)/window.innerHeight;
+  const phoneScale=(spacer*.46)/Math.min(window.innerWidth,window.innerHeight);
+
+  const scenes={
+    top:{shape:sphere(N),color:[200,242,92],cx:isSmall?.5:.76,cy:isSmall?phoneCy:.4,scale:isSmall?phoneScale:.27,alpha:1,tint:'rgba(200,242,92,0.06)'},
+    evidence:{shape:network(N),color:[56,224,192],cx:isSmall?.5:.84,cy:.5,scale:isSmall?.4:.24,alpha:isSmall?.22:.55,tint:'rgba(56,224,192,0.07)'},
+    explore:{shape:torusKnot(N),color:[139,108,255],cx:isSmall?.5:.88,cy:.55,scale:isSmall?.4:.2,alpha:isSmall?.18:.4,tint:'rgba(139,108,255,0.08)'},
+    end:{shape:sphere(N),color:[200,242,92],cx:.5,cy:.45,scale:.3,alpha:0,tint:'rgba(200,242,92,0)'}
+  };
+
+  const pos=Array.from({length:N},()=>[(Math.random()-.5)*6,(Math.random()-.5)*6,(Math.random()-.5)*6]);
+  const vel=Array.from({length:N},()=>[0,0,0]);
+  let current=scenes.top;
+  const view={cx:current.cx,cy:current.cy,scale:current.scale,alpha:current.alpha,r:current.color[0],g:current.color[1],b:current.color[2]};
+  if(reduceMotion) current.shape.forEach((p,i)=>{pos[i]=[...p]});
+
+  const tintEl=document.getElementById('sceneTint');
+  function setScene(id){
+    const s=scenes[id]; if(!s||s===current)return; current=s;
+    if(tintEl)tintEl.style.backgroundColor=s.tint;
+    if(reduceMotion)s.shape.forEach((p,i)=>{pos[i]=[...p]});
+  }
+
+  if('IntersectionObserver' in window){
+    const pio=new IntersectionObserver(entries=>{
+      const best=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+      if(best)setScene(best.target.dataset.scene||'top');
+    },{threshold:[.15,.35,.6]});
+    document.querySelectorAll('[data-scene]').forEach(el=>pio.observe(el));
+  }
+
+  let w=0,h=0;
+  function resize(){
+    const dpr=Math.min(devicePixelRatio||1,2);
+    w=innerWidth;h=innerHeight;
+    canvas.width=w*dpr;canvas.height=h*dpr;
+    canvas.style.width=w+'px';canvas.style.height=h+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  resize(); window.addEventListener('resize',resize);
+
+  const mouse={x:-9999,y:-9999};
+  window.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY},{passive:true});
+
+  let angle=0,last=performance.now();
+  function frame(now){
+    const dt=Math.min((now-last)/16.67,3); last=now;
+    if(!reduceMotion)angle+=.0025*dt;
+    const k=.05*dt;
+    view.cx+=(current.cx-view.cx)*k; view.cy+=(current.cy-view.cy)*k;
+    view.scale+=(current.scale-view.scale)*k; view.alpha+=(current.alpha-view.alpha)*k;
+    const fade=isSmall&&current===scenes.top?Math.max(.15,1-scrollY/260):1;
+    view.r+=(current.color[0]-view.r)*k; view.g+=(current.color[1]-view.g)*k; view.b+=(current.color[2]-view.b)*k;
+
+    ctx.clearRect(0,0,w,h);
+    const size=Math.min(w,h)*view.scale;
+    const ox=w*view.cx, oy=h*view.cy;
+    const cos=Math.cos(angle),sin=Math.sin(angle),tilt=.35,ct=Math.cos(tilt),st=Math.sin(tilt);
+
+    for(let i=0;i<N;i++){
+      const p=pos[i],t=current.shape[i],v=vel[i];
+      if(!reduceMotion){
+        v[0]=(v[0]+(t[0]-p[0])*.012*dt)*.9;
+        v[1]=(v[1]+(t[1]-p[1])*.012*dt)*.9;
+        v[2]=(v[2]+(t[2]-p[2])*.012*dt)*.9;
+        p[0]+=v[0]*dt;p[1]+=v[1]*dt;p[2]+=v[2]*dt;
+      }
+      const x1=p[0]*cos+p[2]*sin, z1=-p[0]*sin+p[2]*cos;
+      const y1=p[1]*ct-z1*st, z2=p[1]*st+z1*ct;
+      const persp=2.6/(2.6+z2);
+      let sx=ox+x1*size*persp, sy=oy-y1*size*persp;
+      const dx=sx-mouse.x,dy=sy-mouse.y,d2=dx*dx+dy*dy;
+      if(!reduceMotion&&d2<9000){const f=(1-d2/9000)*18,d=Math.sqrt(d2)||1;sx+=(dx/d)*f;sy+=(dy/d)*f;}
+      const depth=Math.max(.15,Math.min(1,(1.4-z2)/2));
+      ctx.fillStyle='rgba('+(view.r|0)+','+(view.g|0)+','+(view.b|0)+','+(depth*view.alpha*fade).toFixed(3)+')';
+      const s=persp*(isSmall?1.4:1.8);
+      ctx.fillRect(sx,sy,s,s);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // ── FAQ toggle icon rotation ──
+  document.querySelectorAll('details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const icon = d.querySelector('summary span:last-child');
+      if(icon) icon.style.transform = d.open ? 'rotate(45deg)' : 'rotate(0)';
+    });
+  });
+
+})();
+</script>
+</Layout>
